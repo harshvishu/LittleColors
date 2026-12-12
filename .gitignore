@@ -1,3 +1,7 @@
+# Web and Node build outputs
+node_modules/
+dist/
+
 # Android and Gradle build outputs
 .gradle/
 .kotlin/
