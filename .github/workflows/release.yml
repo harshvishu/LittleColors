@@ -1,179 +1,100 @@
-name: Release Little Colors
+name: Web Release
 
 on:
   workflow_dispatch:
     inputs:
-      publish:
-        description: Publish to GitHub Releases and F-Droid
+      deploy_pages:
+        description: Deploy the built web app to GitHub Pages
         type: boolean
-        default: false
-      verify_pages_token:
-        description: Check Pages token write access without publishing
-        type: boolean
-        default: false
+        required: false
+        default: true
+      base_path:
+        description: Optional base URL path (defaults to /<repo>/ when deploying to GitHub Pages, or / otherwise)
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
-
-defaults:
-  run:
-    shell: bash
+  pages: write
+  id-token: write
 
 concurrency:
-  group: ${{ inputs.publish && !inputs.verify_pages_token && 'little-colors-publish' || github.run_id }}
+  group: web-release
   cancel-in-progress: false
 
 jobs:
-  verify-pages-token:
-    if: inputs.verify_pages_token
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    environment: release
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: privacy-policy
-          persist-credentials: false
-      - name: Check Pages push credentials
-        env:
-          GH_TOKEN: ${{ secrets.PAGES_PUBLISH_TOKEN }}
-        run: |
-          : "${GH_TOKEN:?Set PAGES_PUBLISH_TOKEN in the release environment}"
-          gh auth setup-git --hostname github.com
-          git push --dry-run origin HEAD:refs/heads/privacy-policy
-
   build:
-    if: ${{ !inputs.verify_pages_token }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Check publish source
-        if: inputs.publish && (github.repository != 'harshvishu/LittleColors' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch))
-        run: |
-          echo '::error::Publishing requires the default branch of harshvishu/LittleColors.'
-          exit 1
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        with:
-          cmdline-tools-version: '13114758'
-          packages: 'platforms;android-36 build-tools;36.0.0'
-      - name: Build and lint the release variant
-        run: |
-          ./gradlew --no-daemon :app:assembleRelease :app:lintRelease
-          mkdir release-build
-          cp app/build/outputs/apk/release/app-release-unsigned.apk app/build/reports/lint-results-release.html release-build/
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: release-build
-          path: release-build/
-          if-no-files-found: error
-          overwrite: true
+    name: Verify and build web release
+    runs-on: ubuntu-latest
 
-  publish:
-    if: inputs.publish && !inputs.verify_pages_token && github.repository == 'harshvishu/LittleColors' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    environment: release
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          persist-credentials: false
-      - name: Check out the F-Droid Pages source
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: privacy-policy
-          path: pages-source
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with:
-          name: release-build
-          path: release-build
-      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        with:
-          cmdline-tools-version: '13114758'
-          packages: 'build-tools;36.0.0'
-      - name: Install release tools
-        run: |
-          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
-          python3 -m venv "$RUNNER_TEMP/fdroid-venv"
-          "$RUNNER_TEMP/fdroid-venv/bin/pip" install 'fdroidserver==2.4.5'
-          echo "$RUNNER_TEMP/fdroid-venv/bin" >> "$GITHUB_PATH"
-      - name: Sign and prepare release files
-        id: prepare
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Resolve base path
+        id: base
         env:
-          APP_KEYSTORE_BASE64: ${{ secrets.APP_KEYSTORE_BASE64 }}
-          APP_KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
-          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
-          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+          INPUT_BASE_PATH: ${{ inputs.base_path }}
+          DEPLOY_PAGES: ${{ inputs.deploy_pages }}
+          REPO_NAME: ${{ github.event.repository.name }}
         run: |
-          bash .github/scripts/prepare-release.sh \
-            "$GITHUB_WORKSPACE/release-build/app-release-unsigned.apk" \
-            "$GITHUB_WORKSPACE/pages-source" "$GITHUB_WORKSPACE/release-files"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+          if [ -n "$INPUT_BASE_PATH" ]; then
+            BASE_PATH="$INPUT_BASE_PATH"
+          elif [ "$DEPLOY_PAGES" = "true" ]; then
+            BASE_PATH="/${REPO_NAME}/"
+          else
+            BASE_PATH="/"
+          fi
+          echo "path=${BASE_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: Build production web bundle
+        env:
+          VITE_BASE_PATH: ${{ steps.base.outputs.path }}
+        run: npm run build
+
+      - name: Upload release bundle artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: LittleColors-${{ steps.prepare.outputs.tag }}
-          path: release-files/
+          name: little-colors-web-release
+          path: dist/
           if-no-files-found: error
-          overwrite: true
-      - name: Check or stage the GitHub Release
-        id: github_release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.prepare.outputs.tag }}
-        run: bash .github/scripts/stage-github-release.sh
-      - name: Push the signed F-Droid index and packages
-        if: steps.prepare.outputs.pages_changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.PAGES_PUBLISH_TOKEN }}
-          RELEASE_TAG: ${{ steps.prepare.outputs.tag }}
-          APK_NAME: ${{ steps.prepare.outputs.apk }}
-        run: |
-          : "${GH_TOKEN:?Set PAGES_PUBLISH_TOKEN in the release environment}"
-          gh auth setup-git --hostname github.com
-          git -C pages-source add -- docs/fdroid
-          git -C pages-source add -f -- "docs/fdroid/repo/$APK_NAME"
-          git -C pages-source -c user.name='github-actions[bot]' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Publish Little Colors $RELEASE_TAG to F-Droid" -m "Source-Commit: $GITHUB_SHA"
-          git -C pages-source push origin HEAD:refs/heads/privacy-policy
-      - name: Verify the F-Droid update is live
-        env:
-          APK_NAME: ${{ steps.prepare.outputs.apk }}
-        run: |
-          feed='https://harshvishu.github.io/LittleColors/fdroid/repo'
-          expected=$(shasum -a 256 pages-source/docs/fdroid/repo/entry.jar | cut -d ' ' -f 1)
-          for attempt in {1..30}; do
-            if curl -fsS --max-time 15 "$feed/entry.jar?release=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/entry.jar" &&
-                [[ $(shasum -a 256 "$RUNNER_TEMP/entry.jar" | cut -d ' ' -f 1) == "$expected" ]]; then
-              for asset in "$APK_NAME" "${APK_NAME%.apk}_src.tar.gz"; do
-                curl -fsS --retry 3 --max-time 30 "$feed/$asset" -o "$RUNNER_TEMP/$asset"
-                cmp "release-files/$asset" "$RUNNER_TEMP/$asset"
-              done
-              exit 0
-            fi
-            sleep 10
-          done
-          echo '::error::The new F-Droid index is not live yet. Check the Pages build and rerun this workflow.'
-          exit 1
-      - name: Publish the GitHub Release
-        if: steps.github_release.outputs.published != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.prepare.outputs.tag }}
-        run: gh release edit "$RELEASE_TAG" --draft=false
+
+      - name: Configure GitHub Pages
+        if: ${{ inputs.deploy_pages }}
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        if: ${{ inputs.deploy_pages }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: ${{ inputs.deploy_pages }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
