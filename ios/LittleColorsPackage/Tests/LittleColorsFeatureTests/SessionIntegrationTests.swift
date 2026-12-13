@@ -101,10 +101,8 @@ import Testing
             session.tracing.beginTouch(at: PaintPoint(x: 160, y: 150))
             for _ in 0..<120 { session.tracing.advance(milliseconds: 64) }
             session.tracing.endTouch()
-            let deadline = ContinuousClock.now.advanced(by: .seconds(3))
-            while !session.revealed && ContinuousClock.now < deadline {
-                try await Task.sleep(for: .milliseconds(5))
-            }
+            let transition = try #require(session.transitionTask)
+            await transition.value
             #expect(session.revealed)
             session.setActive(false)
             let task = try #require(session.lastSave)
