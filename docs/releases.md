@@ -11,14 +11,19 @@ workflow to publish Android.
   A manual run also builds an **unsigned** release APK and AAB.
 - [Web release](https://github.com/harshvishu/LittleColors/actions/workflows/release.yml)
   builds the web bundle and optionally deploys GitHub Pages.
-- Neither workflow signs or publishes Android to Google Play, GitHub Releases
-  or the existing F-Droid feed. Signed publishing requires a separately reviewed
-  release procedure.
+- [Android Release](https://github.com/harshvishu/LittleColors/actions/workflows/android-release.yml)
+  is manually dispatched on main. It runs native tests, debug/release builds and
+  lint, then uses the `release` environment's existing `APP_KEYSTORE_BASE64` and
+  `APP_KEYSTORE_PASSWORD` to sign and verify the APK. It creates a **draft**
+  GitHub release with the APK, matching source archive and SHA-256 checksums.
+- No workflow publishes Android to Google Play or updates F-Droid. The legacy
+  F-Droid Pages branch/feed is currently unavailable; this procedure does not
+  recreate it or modify web deployment.
 
 ## Android version and signing continuity
 
-The restored app uses version name **1.14**, code **15**, above the restored
-native baseline's 1.13 / 14. Before distribution, check every distribution channel
+The current release uses version name **1.15**, code **16**, above the restored
+native app's 1.14 / 15. Before distribution, check every distribution channel
 for a newer code and increment both values in [app/build.gradle](../app/build.gradle)
 if necessary. Keep application ID `family.littlecolors`.
 
@@ -38,6 +43,22 @@ Google Play uses the existing app-signing identity and separate upload key:
 see [Play upload instructions](play-store/README.md#build-and-sign-an-upload-bundle).
 No signing key, credential or production release is created by restoring Android.
 
+## Stage and publish a GitHub Android release
+
+1. Merge the version bump and `docs/releases/v<version>.md` notes into main.
+2. Run `gh workflow run android-release.yml --ref main`, then check both jobs succeed.
+3. Download the draft's APK, source and `SHA256SUMS`. Run `sha256sum -c SHA256SUMS`
+   (or `shasum -a 256 -c SHA256SUMS` on macOS), `apksigner verify --print-certs`
+   and `aapt2 dump badging`. Confirm the version, application ID and certificate
+   match the release commit and previous APK. The established certificate SHA-256 is
+   `ef00318a21655b29dbf05677493274fbcf803d8d089ca4ef0fd77587f353a5ef`.
+4. Verify an upgrade from the previous signed APK, then publish with
+   `gh release edit v<version> --draft=false --latest`.
+
+The workflow rejects non-main sources and fails rather than overwriting an existing
+release. If a draft already exists, inspect and finish it instead of rerunning signing.
+The unsigned AAB remains an Actions artifact; Play uploads require the separate upload key.
+
 ## Before publishing
 
 1. Verify phone/tablet play, rotation, offline use, screen pinning and audible
@@ -49,8 +70,6 @@ No signing key, credential or production release is created by restoring Android
    Publish matching source and checksums, and verify updates from an installed
    prior release before making them public.
 
-Historical release-environment secrets (`APP_KEYSTORE_BASE64`,
-`APP_KEYSTORE_PASSWORD`, `FDROID_KEYSTORE_BASE64`, `FDROID_KEYSTORE_PASSWORD`,
-`PAGES_PUBLISH_TOKEN`) are not used by the current Android workflow. Do not copy
-them into new workflows or change the Pages publishing source without reviewing
-the existing privacy-policy and F-Droid deployment.
+Only the existing app-signing secrets are used by Android Release.
+`FDROID_KEYSTORE_BASE64`, `FDROID_KEYSTORE_PASSWORD` and `PAGES_PUBLISH_TOKEN`
+remain unused. Do not change the Pages publishing source as part of an Android release.
