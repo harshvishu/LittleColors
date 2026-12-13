@@ -15,7 +15,7 @@
 
 Little Colors is an offline coloring and early learning game for toddlers and preschoolers.
 
-Choose from 100 pictures and use a palette made for each one. In Assisted mode, touch and hold to trace or fill a picture. In Follow Along, move near the guide to practice tracing. In Freehand, draw and erase at your own pace.
+Choose from 100 pictures and use a palette made for each one. In Assisted mode, touch and hold to trace or fill a picture. In Follow Along, draw on the current outline or scribble inside the highlighted area without chasing a guide. In Freehand, draw and erase at your own pace.
 
 Trace uppercase A–Z and numbers 1–10. Finish a letter to reveal a picture, or finish a number to reveal a group of objects to count. The app reads the words aloud.
 

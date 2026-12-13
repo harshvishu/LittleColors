@@ -85,12 +85,12 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
   const activeLesson = lessons[learningIndex] ?? lessons[0];
 
   return (
-    <main className="w-full h-full lc-studio-bg overflow-y-auto flex flex-col items-center px-3 py-4 sm:px-6 sm:py-6">
-      <div className="w-full max-w-[1060px] flex flex-col gap-4 my-auto">
+    <main className="w-full h-full lc-studio-bg overflow-y-auto flex flex-col items-center px-3 py-4 pb-24 sm:px-6 sm:py-6 md:pb-6">
+      <div className="w-full max-w-[1060px] flex flex-col gap-[var(--lc-space-4)] my-auto">
         {/* Top Studio Header Bar — Fixed height & consistent across all selections */}
         <header
           data-testid="menu-header"
-          className="w-full bg-[var(--lc-paper)] border-2 border-[var(--lc-border)] rounded-[26px] px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm"
+          className="lc-panel w-full px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3 min-w-0">
             {/* Playful studio emblem */}
@@ -103,7 +103,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                 <circle cx="19" cy="9.5" r="4.5" fill="#ffbf46" />
                 <circle cx="10" cy="19.5" r="4.5" fill="#58ca94" />
                 <circle cx="19.5" cy="19" r="5" fill="#58bcf2" />
-                <circle cx="14.2" cy="14.5" r="3.2" fill="#7d66ba" />
+                <circle cx="14.2" cy="14.5" r="3.2" fill="var(--lc-brand)" />
               </svg>
             </div>
             <div className="min-w-0">
@@ -117,10 +117,10 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
           </div>
 
           {/* Primary Activity Section Switcher + Eye-Comfort Theme Toggle (anchored right) */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex w-full lg:w-auto items-center gap-2">
             <div
               data-testid="section-tabs"
-              className="flex items-center gap-2 shrink-0"
+              className="flex flex-1 min-w-0 items-center gap-2"
               role="tablist"
               aria-label="Activity section"
             >
@@ -129,7 +129,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                 role="tab"
                 aria-selected={!learningSelected}
                 onClick={() => onSelectSection(false)}
-                className={`lc-btn w-[112px] sm:w-[128px] h-[46px] rounded-[16px] text-[14px] sm:text-[15px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-1.5 ${
+                className={`lc-btn flex-1 min-w-0 lg:flex-none lg:w-[128px] h-[46px] rounded-[16px] text-[14px] lg:text-[15px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-1.5 ${
                   !learningSelected ? 'lc-btn-primary' : 'lc-btn-soft'
                 }`}
               >
@@ -141,7 +141,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                 role="tab"
                 aria-selected={learningSelected}
                 onClick={() => onSelectSection(true)}
-                className={`lc-btn w-[112px] sm:w-[128px] h-[46px] rounded-[16px] text-[14px] sm:text-[15px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-1.5 ${
+                className={`lc-btn flex-1 min-w-0 lg:flex-none lg:w-[128px] h-[46px] rounded-[16px] text-[14px] lg:text-[15px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-1.5 ${
                   learningSelected ? 'lc-btn-primary' : 'lc-btn-soft'
                 }`}
               >
@@ -156,12 +156,12 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
               aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-pressed={darkMode}
               onClick={onToggleDarkMode}
-              className={`lc-btn w-[92px] sm:w-[104px] h-[46px] rounded-[16px] text-[14px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-1.5 shrink-0 ${
+              className={`lc-btn w-[46px] min-[380px]:w-[92px] lg:w-[104px] h-[46px] rounded-[16px] text-[14px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-1.5 shrink-0 ${
                 darkMode ? 'lc-btn-on' : 'lc-btn-soft'
               }`}
             >
               <span aria-hidden="true">{darkMode ? '☀' : '🌙'}</span>
-              <span>{darkMode ? 'Light' : 'Dark'}</span>
+              <span className="hidden min-[380px]:inline">{darkMode ? 'Light' : 'Dark'}</span>
             </button>
           </div>
         </header>
@@ -172,7 +172,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
           <section
             data-testid="catalog-stage"
             aria-label={learningSelected ? 'Learning lessons' : 'Coloring pictures'}
-            className="w-full h-[410px] sm:h-[420px] md:h-[468px] bg-[var(--lc-paper)] border-2 border-[var(--lc-border)] rounded-[28px] p-4 sm:p-5 flex flex-col shadow-sm"
+            className="lc-panel @container w-full md:h-[468px] p-4 sm:p-5 flex flex-col"
           >
             {/* Consistent 52px Sub-Header Slot */}
             <div className="h-[52px] pb-3 border-b-2 border-[var(--lc-divider)] flex items-center justify-between gap-2 shrink-0">
@@ -241,11 +241,11 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
             </div>
 
             {/* Swappable Inner Stage Content (always stays inside the locked container height) */}
-            <div className="flex-1 min-h-0 pt-3.5 flex items-center justify-center overflow-y-auto">
+            <div className="flex-1 min-h-0 pt-3.5 flex items-start justify-center md:overflow-y-auto">
               {!learningSelected ? (
                 <div
                   key={`coloring-${shelf}`}
-                  className="lc-stage-swap w-full h-full grid grid-cols-3 sm:grid-cols-5 grid-rows-4 sm:grid-rows-2 gap-2.5"
+                  className="lc-stage-swap w-full grid grid-cols-3 @min-[600px]:grid-cols-5 auto-rows-[116px] @min-[600px]:auto-rows-auto @min-[600px]:grid-rows-2 @min-[600px]:h-full gap-3"
                 >
                   {shelfPictures.map((pic, offset) => {
                     const idx = shelfStart + offset;
@@ -270,7 +270,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                             className="w-full h-full max-h-[96px] block pointer-events-none"
                           />
                         </div>
-                        <span className="text-[12px] sm:text-[13px] font-extrabold text-[var(--lc-ink)] leading-tight text-center truncate w-full pt-1">
+                        <span className="text-[13px] font-extrabold text-[var(--lc-ink)] leading-tight text-center line-clamp-2 w-full min-h-[30px] pt-1">
                           {pic.name}
                         </span>
                       </button>
@@ -303,7 +303,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
               ) : (
                 <div
                   key="learning-123"
-                  className="lc-stage-swap w-full h-full grid grid-cols-5 grid-rows-2 gap-3 content-center py-2"
+                  className="lc-stage-swap w-full grid grid-cols-2 @min-[320px]:grid-cols-3 @min-[600px]:grid-cols-5 auto-rows-[104px] @min-[600px]:auto-rows-auto @min-[600px]:grid-rows-2 @min-[600px]:h-full gap-3 content-center py-2"
                 >
                   {lessons.map((item, idx) => {
                     const selected = idx === learningIndex;
@@ -320,8 +320,8 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                       >
                         <span className="leading-none">{item.symbol}</span>
                         <span
-                          className={`text-[11px] font-bold leading-snug text-center px-1.5 ${
-                            selected ? 'text-white/90' : 'text-[var(--lc-ink-muted)]'
+                          className={`text-[12px] font-bold leading-snug text-center px-1.5 ${
+                            selected ? 'text-[var(--lc-primary-ink)]/85' : 'text-[var(--lc-ink-muted)]'
                           }`}
                         >
                           {item.caption}
@@ -337,7 +337,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
           {/* RIGHT: Fixed-Structure Control Deck — Identical coordinates across all selections */}
           <aside
             data-testid="menu-control-deck"
-            className="w-full md:h-[468px] bg-[var(--lc-paper)] border-2 border-[var(--lc-border)] rounded-[28px] p-4 sm:p-5 flex flex-col justify-between gap-2.5 shadow-sm"
+            className="lc-panel w-full md:h-[468px] p-4 sm:p-5 flex flex-col justify-between gap-3"
           >
             {/* Selected Live Preview Card (Fixed 122px height) */}
             <div className="h-[122px] rounded-[20px] bg-[var(--lc-well)] border-2 border-[var(--lc-well-border)] px-3.5 py-2.5 flex items-center gap-3.5 overflow-hidden shrink-0">
@@ -349,14 +349,14 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                 />
               </div>
               <div className="min-w-0 flex-1 flex flex-col justify-center">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--lc-lesson-ink)]">
+                <span className="text-[12px] font-extrabold text-[var(--lc-lesson-ink)]">
                   {learningSelected
                     ? learningBook === LearningBookId.ABC
                       ? 'Letter lesson'
                       : 'Number lesson'
                     : `Picture ${pageIndex + 1} of ${pictures.length}`}
                 </span>
-                <span className="text-[21px] font-extrabold text-[var(--lc-ink)] leading-tight truncate mt-0.5">
+                <span className="text-[21px] font-extrabold text-[var(--lc-ink)] leading-tight line-clamp-2 mt-0.5">
                   {learningSelected ? activeLesson.revealCaption : activePicture.name}
                 </span>
                 <span className="text-[12px] font-semibold text-[var(--lc-ink-muted)] mt-0.5">
@@ -373,7 +373,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
 
             {/* Drawing Mode — Fixed 3-column grid so button positions NEVER shift */}
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--lc-ink-muted)] px-0.5">
+              <span className="text-[12px] font-extrabold text-[var(--lc-ink-muted)] px-0.5">
                 Play mode
               </span>
               <div
@@ -397,7 +397,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                         if (learningSelected) onSelectLearningMode(mode);
                         else onSelectColoringMode(mode);
                       }}
-                      className={`lc-btn h-[40px] px-1.5 rounded-[14px] text-[13px] font-extrabold whitespace-nowrap cursor-pointer border-0 flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed ${
+                      className={`lc-btn min-h-[48px] px-1.5 rounded-[14px] text-[13px] leading-tight text-center font-extrabold cursor-pointer border-0 flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed ${
                         selected ? 'lc-btn-primary' : 'lc-btn-soft'
                       }`}
                     >
@@ -410,8 +410,8 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
 
             {/* Independent Audio Toggles — Fixed 2-column grid */}
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--lc-ink-muted)] px-0.5">
-                Audio &amp; Keepsakes
+              <span className="text-[12px] font-extrabold text-[var(--lc-ink-muted)] px-0.5">
+                Sound and keepsakes
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -473,7 +473,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
                 type="button"
                 data-testid="start-play-btn"
                 onClick={onStartPlay}
-                className="lc-btn lc-btn-primary w-full h-[50px] rounded-[18px] text-[18px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-2"
+                className="lc-btn lc-btn-primary fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 w-auto h-[50px] rounded-[18px] text-[18px] font-extrabold cursor-pointer border-0 flex items-center justify-center gap-2 md:static md:z-auto md:w-full"
               >
                 <span aria-hidden="true" className="text-[16px]">
                   ▶
@@ -519,7 +519,7 @@ export const ParentMenu: React.FC<ParentMenuProps> = ({
           onClick={() => setPrivacyOpen(false)}
         >
           <div
-            className="lc-pop-in bg-[var(--lc-paper)] border-2 border-[var(--lc-border)] rounded-[24px] max-w-[440px] w-full p-6 text-[var(--lc-ink)] shadow-xl"
+            className="lc-pop-in lc-panel max-w-[440px] w-full p-6 text-[var(--lc-ink)] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="privacy-dialog-title" className="text-[22px] font-extrabold m-0 mb-3">

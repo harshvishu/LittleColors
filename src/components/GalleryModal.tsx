@@ -63,7 +63,7 @@ export const GalleryModal: React.FC<GalleryModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="lc-pop-in bg-[var(--lc-paper)] border-2 border-[var(--lc-border)] rounded-[28px] max-w-[960px] w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-[var(--lc-ink)]"
+        className="lc-pop-in lc-panel max-w-[960px] w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-[var(--lc-ink)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -221,7 +221,7 @@ export const GalleryModal: React.FC<GalleryModalProps> = ({
 
                     <div className="px-0.5 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-[16px] font-extrabold m-0 truncate">{item.title}</h3>
+                        <h3 className="text-[16px] font-extrabold m-0 line-clamp-2">{item.title}</h3>
                         <span className="text-[11px] font-extrabold text-[var(--lc-lesson-ink)] bg-[var(--lc-purple-soft)] px-2 py-0.5 rounded-[8px] shrink-0">
                           {item.modeLabel}
                         </span>

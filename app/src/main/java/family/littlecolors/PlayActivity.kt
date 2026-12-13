@@ -5,11 +5,15 @@ import android.app.ActivityManager
 import android.app.AlertDialog
 import android.animation.ObjectAnimator
 import android.animation.StateListAnimator
+import android.animation.ValueAnimator
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.*
 import android.media.AudioManager
 import android.net.Uri
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.util.Log
 import family.littlecolors.DrawingBoard.Mode
 import android.graphics.*
@@ -25,7 +29,7 @@ class PlayActivity : Activity() {
     private val studio get() = StudioTheme(darkMode)
     private val cream get() = studio.background
     private val paper get() = studio.paper
-    private val green get() = studio.purple
+    private val primary get() = studio.accent
     private val musicController by lazy { MusicController(this) }
     private val gallery by lazy { GalleryManager(this) }
     private var freehandSessionId = java.util.UUID.randomUUID().toString()
@@ -242,7 +246,7 @@ class PlayActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density + .5f).toInt()
     private fun rounded(color: Int, radius: Int, border: Int? = null) = GradientDrawable().apply {
         setColor(color); cornerRadius = dp(radius).toFloat()
-        if (border != null) setStroke(dp(2), border)
+        if (border != null) setStroke(dp(1), border)
     }
 
     private fun label(value: String, size: Int, bold: Boolean = false) = TextView(this).apply {
@@ -254,19 +258,20 @@ class PlayActivity : Activity() {
 
     private fun button(value: String, primary: Boolean = false, action: () -> Unit) = Button(this).apply {
         text = value; isAllCaps = false; textSize = 16f
-        setTextColor(if (primary) Color.WHITE else studio.ink)
+        setTextColor(if (primary) studio.primaryInk else studio.ink)
         tag = if (primary) "primary" else "soft"
         backgroundTintList = null
-        background = rounded(if (primary) green else studio.soft, 18)
-        minimumWidth = 0
-        minimumHeight = 0
+        background = rounded(if (primary) this@PlayActivity.primary else studio.soft, StudioMetrics.CONTROL_RADIUS_DP)
+        minimumWidth = dp(StudioMetrics.CONTROL_TARGET_DP)
+        minimumHeight = dp(StudioMetrics.CONTROL_TARGET_DP)
         val target=this
-        elevation=dp(if(primary) 4 else 3).toFloat()
+        elevation=dp(if(primary) 2 else 1).toFloat()
+        val animationDuration = if (ValueAnimator.areAnimatorsEnabled()) 110L else 0L
         stateListAnimator = StateListAnimator().apply {
             addState(intArrayOf(android.R.attr.state_pressed),
-                ObjectAnimator.ofFloat(target,"translationY",dp(3).toFloat()).apply { duration=110L })
+                ObjectAnimator.ofFloat(target,"translationY",dp(1).toFloat()).apply { duration=animationDuration })
             addState(intArrayOf(),
-                ObjectAnimator.ofFloat(target,"translationY",0f).apply { duration=110L })
+                ObjectAnimator.ofFloat(target,"translationY",0f).apply { duration=animationDuration })
         }
         isSoundEffectsEnabled = false
         setPadding(dp(14), 0, dp(14), 0)
@@ -278,8 +283,11 @@ class PlayActivity : Activity() {
     }
 
     private fun LinearLayout.item(v: View, w: Int = -2, h: Int = 50, gap: Int = 4) {
-        addView(v, LinearLayout.LayoutParams(if (w < 0) w else dp(w), if (h < 0) h else dp(h)).apply {
-            setMargins(dp(gap), dp(3), dp(gap), dp(3))
+        val isControl = v is Button
+        val width = if (w < 0) w else dp(if (isControl) maxOf(StudioMetrics.CONTROL_TARGET_DP, w) else w)
+        val height = if (h < 0) h else dp(if (isControl) maxOf(StudioMetrics.CONTROL_TARGET_DP, h) else h)
+        addView(v, LinearLayout.LayoutParams(width, height).apply {
+            setMargins(dp(gap), dp(StudioMetrics.ITEM_GAP_DP), dp(gap), dp(StudioMetrics.ITEM_GAP_DP))
         })
     }
 
@@ -313,10 +321,11 @@ class PlayActivity : Activity() {
         val wide = width >= 760
         catalogWidthDp = if (wide) width - 398 else width - 40
         val panel = menuStack()
-        root.addView(ScrollView(this).apply { addView(panel); isFillViewport = true }, LinearLayout.LayoutParams(-1,-1))
+        val scroll = ScrollView(this).apply { addView(panel); isFillViewport = true }
+        root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
         setScreen(root)
         val header = menuStack().apply {
-            background = rounded(paper,26,studio.border); tag = "paper"
+            background = rounded(paper,24,studio.border); tag = "paper"
             setPadding(dp(12),dp(10),dp(12),dp(10))
         }
         header.item(label(if (session) "Parent menu" else "Little Colors", 30, true),h=40)
@@ -330,15 +339,19 @@ class PlayActivity : Activity() {
         panel.item(header,w=-1,h=-2)
         val workspace = LinearLayout(this).apply { orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL }
         val catalog = menuStack().apply {
-            background = rounded(paper,28,studio.border); tag = "paper"
+            background = rounded(paper,24,studio.border); tag = "paper"
             setPadding(dp(8),dp(8),dp(8),dp(8))
         }
         val content = menuStack()
-        catalog.addView(ScrollView(this).apply { addView(content); isFillViewport = true },LinearLayout.LayoutParams(-1,-1))
-        workspace.addView(catalog,LinearLayout.LayoutParams(if (wide) 0 else -1,dp(468),if (wide) 1f else 0f))
+        if (wide) {
+            catalog.addView(ScrollView(this).apply { addView(content); isFillViewport = true },LinearLayout.LayoutParams(-1,-1))
+        } else {
+            catalog.addView(content,LinearLayout.LayoutParams(-1,-2))
+        }
+        workspace.addView(catalog,LinearLayout.LayoutParams(if (wide) 0 else -1,if (wide) dp(468) else -2,if (wide) 1f else 0f))
         if (learningSelected) learningChooser(content) else coloringChooser(content)
         val deck = menuStack().apply {
-            background = rounded(paper,28,studio.border); tag = "paper"
+            background = rounded(paper,24,studio.border); tag = "paper"
             setPadding(dp(8),dp(12),dp(8),dp(12))
         }
         if (wide) {
@@ -357,9 +370,12 @@ class PlayActivity : Activity() {
         },LinearLayout.LayoutParams(0,-2,1f))
         deck.item(preview,w=-1,h=122)
         menuModes(deck)
-        playSettings(deck)
+        playSettings(deck, includePrimary = wide)
         panel.item(workspace,w=-1,h=-2)
         panel.item(label("Vector illustrations adapted from Twemoji · CC BY 4.0",12),h=28)
+        if (!wide) {
+            root.item(button(if (session && pinned) "Resume play" else "Start play", true) { requestPin() },w=-1,h=56,gap=0)
+        }
     }
 
     private fun thumbnail(pic: Picture) = object : View(this) {
@@ -387,7 +403,7 @@ class PlayActivity : Activity() {
         var pages = controls()
         val roomy = catalogWidthDp >= 480
         val columns = if (roomy) 5 else 3
-        val tileHeight = if (roomy) 164 else 88
+        val tileHeight = if (roomy) 164 else 126
         val tileWidth = ((catalogWidthDp - 20) / columns - 8).coerceAtLeast(58)
         for (i in shelf*10 until min((shelf+1)*10,pictures.size)) {
             if ((i%10)%columns == 0) {
@@ -396,10 +412,14 @@ class PlayActivity : Activity() {
             val pic = pictures[i]
             val tile = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                setPadding(dp(4),dp(4),dp(4),dp(4))
                 contentDescription = pic.name
-                background = rounded(if (i == board.page) studio.soft else paper, 16, if (i == board.page) green else studio.border)
-                addView(thumbnail(pic), LinearLayout.LayoutParams(-1, dp(tileHeight - 30)))
-                addView(label(pic.name, 12, true).apply { maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END })
+                background = rounded(if (i == board.page) studio.soft else paper, 16, if (i == board.page) primary else studio.border)
+                addView(thumbnail(pic), LinearLayout.LayoutParams(-1, dp(tileHeight - 44)))
+                addView(label(pic.name, 13, true).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 2
+                }, LinearLayout.LayoutParams(-1, dp(36)))
                 setOnClickListener { if (i != board.page) choose(i, board.mode); parentScreen() }
             }
             pages.item(tile, tileWidth, tileHeight)
@@ -454,18 +474,24 @@ class PlayActivity : Activity() {
             },128,60)
         }
         panel.item(books,h=-2)
-        val columns = if (learningBook == LearningBook.NUMBERS) 5 else ((catalogWidthDp - 24) / 48).coerceIn(4,7)
+        val numbers = learningBook == LearningBook.NUMBERS
+        val columns = if (numbers) { if (catalogWidthDp >= 480) 5 else 3 }
+            else ((catalogWidthDp - 24) / 48).coerceIn(4,7)
         lessons.getValue(learningBook).withIndex().chunked(columns).forEach { group ->
             val row = controls()
             for ((index, item) in group) {
-                row.item(button(if(learningBook==LearningBook.NUMBERS) "${item.symbol}\n${item.caption}" else item.symbol, index == learningIndex) {
+                val title = if (numbers) "${item.symbol}\n${item.caption}" else item.symbol
+                row.item(button(title, index == learningIndex) {
                     chooseLesson(index)
                     parentScreen()
                 }.apply {
                     isSelected = index == learningIndex
-                    textSize = 20f
+                    textSize = if (numbers) 24f else 20f
+                    if (numbers) text = SpannableString(title).apply {
+                        setSpan(RelativeSizeSpan(0.55f), item.symbol.length + 1, title.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
                     setPadding(0,0,0,0)
-                },((catalogWidthDp-24)/columns-6).coerceAtLeast(35),if(learningBook==LearningBook.NUMBERS) 100 else 52,3)
+                },((catalogWidthDp-24)/columns-6).coerceAtLeast(35),if(numbers) 100 else 52,3)
             }
             panel.item(row,h=-2)
         }
@@ -476,7 +502,7 @@ class PlayActivity : Activity() {
         preferences.edit().putInt("learning.${learningBook.key}.lesson",index).apply()
     }
 
-    private fun playSettings(panel: LinearLayout) {
+    private fun playSettings(panel: LinearLayout, includePrimary: Boolean) {
         val audio = controls()
         val controlWidth = if (resources.configuration.screenWidthDp >= 760) 148 else ((resources.configuration.screenWidthDp-72)/2).coerceAtMost(220)
         audio.item(button(if (sounds.enabled) "Sound on" else "Sound off") {
@@ -511,7 +537,9 @@ class PlayActivity : Activity() {
             label(if (isPinned) "App is pinned" else "Start play to pin the app to the screen.",15)
         }
         panel.item(pinControl,220)
-        panel.item(button(if (session && isPinned) "Resume play" else "Start play", true) { requestPin() },220)
+        if (includePrimary) {
+            panel.item(button(if (session && isPinned) "Resume play" else "Start play", true) { requestPin() },220)
+        }
         panel.item(button(getString(R.string.privacy_policy_title)) { showPrivacyPolicy() },220,h=44)
         panel.item(button("Exit play", action = ::closePlay).apply {
             if (!session) visibility = View.INVISIBLE
@@ -547,7 +575,7 @@ class PlayActivity : Activity() {
         musicController.nextDrawing()
         root = layout()
         root.addView(playToolbar(pictureHeading()),LinearLayout.LayoutParams(-1,dp(toolbarHeight)))
-        board.background = rounded(studio.canvas, 26, studio.border)
+        board.background = rounded(studio.canvas, StudioMetrics.SURFACE_RADIUS_DP, studio.border)
         board.tag = "canvas"
         (board.parent as? ViewGroup)?.removeView(board)
         root.addView(board, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -615,13 +643,13 @@ class PlayActivity : Activity() {
             val padding=Rect(view.paddingLeft,view.paddingTop,view.paddingRight,view.paddingBottom)
             when(view.tag) {
                 "background" -> view.background=StudioBackground(darkMode)
-                "paper" -> view.background=rounded(paper,26,studio.border)
-                "canvas" -> view.background=rounded(studio.canvas,26,studio.border)
+                "paper" -> view.background=rounded(paper,24,studio.border)
+                "canvas" -> view.background=rounded(studio.canvas,24,studio.border)
                 "well" -> view.background=rounded(studio.well,20,studio.border)
                 "primary", "soft" -> {
                     val primary=view.tag=="primary"
-                    view.background=rounded(if(primary) green else studio.soft,18)
-                    if(view is TextView) view.setTextColor(if(primary) Color.WHITE else studio.ink)
+                    view.background=rounded(if(primary) this@PlayActivity.primary else studio.soft,16)
+                    if(view is TextView) view.setTextColor(if(primary) studio.primaryInk else studio.ink)
                 }
                 "ink" -> if(view is TextView) view.setTextColor(studio.ink)
                 "theme-control" -> if(view is TextView) {

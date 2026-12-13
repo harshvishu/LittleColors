@@ -4,6 +4,38 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PaintPlanTest {
+    @Test fun targetCoverageAcceptsReverseEntryButNeverRepeatedOrStationaryCredit() {
+        val coverage = TargetCoverage(listOf(PaintPoint(0f, 0f) to PaintPoint(200f, 0f)), 20f)
+        assertFalse(coverage.mark(PaintPoint(180f, 0f), PaintPoint(180f, 0f)))
+        assertFalse(coverage.mark(PaintPoint(180f, 80f), PaintPoint(160f, 80f)))
+        assertEquals(0f, coverage.progress, .00001f)
+        assertTrue(coverage.mark(PaintPoint(190f, 10f), PaintPoint(160f, 10f)))
+        assertFalse(coverage.cells.first().covered)
+        assertTrue(coverage.cells.last().covered)
+        val progress = coverage.progress
+        repeat(20) { coverage.mark(PaintPoint(160f, 10f), PaintPoint(190f, 10f)) }
+        assertEquals(progress, coverage.progress, .00001f)
+        assertFalse(coverage.complete)
+        coverage.mark(PaintPoint(160f, 0f), PaintPoint(0f, 0f))
+        assertTrue(coverage.complete)
+    }
+
+    @Test fun targetCoverageKeepsPocketsSeparateAndCompletesAtNinetyPercent() {
+        val coverage = TargetCoverage(listOf(
+            PaintPoint(0f, 0f) to PaintPoint(100f, 0f),
+            PaintPoint(0f, 100f) to PaintPoint(100f, 100f)
+        ), 2f)
+        coverage.mark(PaintPoint(0f, 100f), PaintPoint(100f, 100f))
+        assertEquals(.5f, coverage.progress, .00001f)
+        assertFalse(coverage.cells.any { it.covered && it.from.y == 0f })
+        coverage.mark(PaintPoint(0f, 0f), PaintPoint(74f, 0f))
+        assertEquals(.88f, coverage.progress, .00001f)
+        assertFalse(coverage.complete)
+        coverage.mark(PaintPoint(74f, 0f), PaintPoint(78f, 0f))
+        assertEquals(.9f, coverage.progress, .00001f)
+        assertTrue(coverage.complete)
+    }
+
     private fun polygon(vararg coordinates: Float): List<PaintPoint> {
         val points = coordinates.toList().chunked(2).map { PaintPoint(it[0], it[1]) }
         return points + points.first()

@@ -6,6 +6,38 @@ import kotlin.math.max
 import kotlin.math.min
 
 internal data class PaintPoint(val x: Float, val y: Float)
+internal class TargetCoverage(segments: List<Pair<PaintPoint, PaintPoint>>, val radius: Float) {
+    data class Cell(val from: PaintPoint, val to: PaintPoint, val length: Float, var covered: Boolean = false)
+    val cells = segments.flatMap { (from, to) ->
+        val length = hypot(to.x - from.x, to.y - from.y)
+        val count = ceil(length / 4f).toInt().coerceAtLeast(1)
+        fun point(t: Float) = PaintPoint(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t)
+        List(count) { Cell(point(it.toFloat() / count), point((it + 1f) / count), max(length, .001f) / count) }
+    }
+    private val totalLength = cells.sumOf { it.length.toDouble() }.toFloat()
+    private var coveredLength = 0f
+    val progress get() = if (totalLength > 0f) coveredLength / totalLength else 0f
+    val complete get() = progress >= .9f
+    val guide get() = cells.firstOrNull { !it.covered }?.from
+
+    fun mark(from: PaintPoint, to: PaintPoint): Boolean {
+        val dx = to.x - from.x; val dy = to.y - from.y
+        val squared = dx * dx + dy * dy
+        if (squared < .04f) return false
+        var changed = false
+        for (cell in cells) {
+            if (cell.covered) continue
+            val x = (cell.from.x + cell.to.x) / 2f; val y = (cell.from.y + cell.to.y) / 2f
+            val t = (((x - from.x) * dx + (y - from.y) * dy) / squared).coerceIn(0f, 1f)
+            if (hypot(x - from.x - t * dx, y - from.y - t * dy) > radius) continue
+            cell.covered = true
+            coveredLength += cell.length
+            changed = true
+        }
+        return changed
+    }
+}
+
 internal data class PaintInterval(val left: Float, val right: Float)
 
 /** Samples the normalized artwork commands using the same curve subdivision as the web. */

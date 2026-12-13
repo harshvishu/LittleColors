@@ -9,7 +9,7 @@ import android.view.View
 import org.json.JSONObject
 import kotlin.math.min
 
-internal val ink = Color.rgb(48, 41, 64)
+internal val ink = Color.rgb(24, 36, 58)
 internal val palette = listOf("Coral" to 0xfffa7481.toInt(), "Gold" to 0xffffbf46.toInt(),
     "Leaf" to 0xff58ca94.toInt(), "Sky" to 0xff58bcf2.toInt(), "Plum" to 0xffaf86ee.toInt(), "Peach" to 0xffff995e.toInt())
 
@@ -28,7 +28,7 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
     private var toolPosition: PointF? = null
     private var doneBounceStart = -1L
     private var capturing = false
-    private val boardInk get() = if (darkMode) 0xffe8e1f7.toInt() else ink
+    private val boardInk get() = if (darkMode) 0xfff3f5f7.toInt() else ink
     var erasing = false
         private set
     fun erase() {
@@ -61,7 +61,7 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
             field = value
             invalidate()
         }
-    private val lessonInk get() = if (darkMode) 0xffb79cf7.toInt() else 0xff7353ad.toInt()
+    private val lessonInk get() = if (darkMode) 0xffa9b8ff.toInt() else 0xff2d4fce.toInt()
     private var outlineDistance = 0f
     private var outline = 0f
     private var fill = 0f
@@ -75,7 +75,8 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
     } else traceComplete
     val hint get() = when {
         freehand && !done -> if (erasing) "Erase with your finger" else "Draw with your finger"
-        mode == Mode.FOLLOW && !done && !choosing -> if (outline < 1f) "Follow the outline" else "Follow the pencil"
+        mode == Mode.FOLLOW && !done && !choosing -> if (lessonStrokes != null) "Follow the outline"
+            else if (outline < 1f) "Draw on the dotted outline" else "Color the highlighted area"
         done -> "Picture complete!"
         outline < 1 -> "Touch and hold to draw"
         choosing -> "Pick a color"
@@ -114,6 +115,8 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         }
     }
     private var paintPlans = emptyList<PaintFillPlan>()
+    private var outlineCoverage = emptyList<TargetCoverage>()
+    private var fillCoverage = emptyList<TargetCoverage>()
     private val sparkle = Path().apply {
         moveTo(0f,-9f); quadTo(1f,-1f,7f,0f); quadTo(1f,1f,0f,9f)
         quadTo(-1f,1f,-7f,0f); quadTo(-1f,-1f,0f,-9f); close()
@@ -154,6 +157,12 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
             ?: picture.regions.map(::sampleRegion)
         paintPlans = regions.mapIndexed { i, region -> buildPaintPlan(region, regions.drop(i + 1)) }
         measureOutlines()
+        outlineCoverage = outlines.mapIndexed { index, path ->
+            TargetCoverage((regions.getOrNull(index) ?: sampleRegion(path)).contours.flatMap { it.zipWithNext() }, 20f)
+        }
+        fillCoverage = paintPlans.map { plan ->
+            TargetCoverage(plan.segments.map { it.from to it.to }, maxOf(11f, plan.brushWidth * .75f))
+        }
         invalidate()
         changed()
     }
@@ -194,6 +203,7 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         lastTime = -1
         lastFollowFrame = -1
         followTarget = 0f
+        if (mode == Mode.FOLLOW) toolPosition = null
     }
 
     private fun advance(ms: Long) {
@@ -381,6 +391,21 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         val speedScale = scale
         val travel = kotlin.math.hypot(x-lastX,y-lastY) / speedScale
         if (travel < .20f) return
+        if (lessonStrokes == null) {
+            val from = PaintPoint((lastX - left) / speedScale, (lastY - top) / speedScale)
+            val to = PaintPoint((x - left) / speedScale, (y - top) / speedScale)
+            lastX = x; lastY = y
+            val tracing = outline < 1f
+            val index = if (tracing) strokeIndex(outlineDistance) else colors.size
+            val coverage = if (tracing) outlineCoverage[index] else fillCoverage[index]
+            if (!coverage.mark(from, to)) return
+            toolPosition = PointF(to.x, to.y)
+            playMovingPencil()
+            val progress = if (coverage.complete) 1f else coverage.progress
+            if (tracing) advanceOutline(strokeDistances[index] + progress * lengths[index])
+            else advanceFill(progress * paintPlans[index].totalLength)
+            return
+        }
         if (lessonStrokes != null && outline < 1f) orientLoop(lastX, lastY, x, y)
         lastX = x
         lastY = y
@@ -497,9 +522,9 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         val radius = ERASER_DIAMETER / 2f
         solid(if (active) 0x3dff9bb3 else if (darkMode) 0x24f0ebf8 else 0x14302940)
         canvas.drawCircle(0f, 0f, radius, paint)
-        line(if (darkMode) 0xd9181424.toInt() else 0xe6ffffff.toInt(), 2.6f)
+        line(if (darkMode) 0xd9121b2b.toInt() else 0xe6ffffff.toInt(), 2.6f)
         canvas.drawCircle(0f, 0f, radius, paint)
-        line(if (active) 0xfff06286.toInt() else boardInk, 1.6f)
+        line(if (active) if (darkMode) 0xff8da2ff.toInt() else 0xff3457e8.toInt() else boardInk, 1.6f)
         if (!active) paint.pathEffect = DashPathEffect(floatArrayOf(3.2f, 2.4f), 0f)
         canvas.drawCircle(0f, 0f, radius, paint)
         paint.pathEffect = null
@@ -560,6 +585,12 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         c.save()
         c.clipPath(picture.regions[index])
         line(selected!!, plan.brushWidth)
+        if (mode == Mode.FOLLOW) {
+            paint.strokeWidth = fillCoverage[index].radius * 2f
+            drawCoverage(c, fillCoverage[index])
+            c.restore()
+            return
+        }
         val painted = Path()
         var pathOpen = false
         for (segment in plan.segments) {
@@ -587,6 +618,11 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
     fun guidePoint(t: Float, out: PointF) {
         if (done || choosing) {
             out.set(width / 2f, height / 2f)
+            return
+        }
+        if (guidesFollowing && lessonStrokes == null) {
+            val coverage = if (outline < 1f) outlineCoverage[strokeIndex(outlineDistance)] else fillCoverage[colors.size]
+            coverage.guide?.let { out.set(left + it.x * scale, top + it.y * scale) }
             return
         }
         val tracing = freehand || outline < 1f
@@ -626,6 +662,8 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
             val remaining = distance - strokeDistances[i]
             if (outline == 1f || distance >= strokeDistances[i+1]) {
                 canvas.drawPath(path, paint)
+            } else if (lessonStrokes == null && mode == Mode.FOLLOW) {
+                drawCoverage(canvas, outlineCoverage[i])
             } else if (remaining > 0f || (remaining == 0f && (lessonStrokes != null || mode == Mode.FOLLOW))) {
                 measure.setPath(path, false)
                 measure.getPosTan(remaining, tip, null)
@@ -635,13 +673,23 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         }
     }
 
+    private fun drawCoverage(canvas: Canvas, coverage: TargetCoverage) {
+        val covered = Path()
+        for (cell in coverage.cells) {
+            if (!cell.covered) continue
+            covered.moveTo(cell.from.x, cell.from.y)
+            covered.lineTo(cell.to.x, cell.to.y)
+        }
+        canvas.drawPath(covered, paint)
+    }
+
     private fun drawLessonTrace(canvas: Canvas) {
         if (showingSymbol) {
             line(lessonInk, 15f)
             outlines.forEach { canvas.drawPath(it, paint) }
             return
         }
-        line(if (darkMode) 0xff8f83b0.toInt() else 0xffada0bd.toInt(), 4f)
+        line(if (darkMode) 0xff8291a6.toInt() else 0xff7d899a.toInt(), 4f)
         paint.pathEffect = dotted
         outlines.forEach { canvas.drawPath(it, paint) }
         paint.pathEffect = null
@@ -687,8 +735,8 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
         picture.regions.forEachIndexed { i, path ->
             solid(if (i < colors.size) colors[i]
                 else if (!freehand && outline == 1f && i == colors.size) {
-                    if (darkMode) 0xff4d415a.toInt() else 0xffffefcf.toInt()
-                } else if (darkMode) 0xff38314d.toInt() else Color.WHITE)
+                    if (darkMode) 0xff35455d.toInt() else 0xfffff1d6.toInt()
+                } else if (darkMode) 0xff263348.toInt() else Color.WHITE)
             canvas.drawPath(path, paint)
             if (!freehand && i == colors.size && fill > 0f) {
                 paintRegion(canvas,i)
@@ -702,7 +750,7 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
             picture.drawMarks(canvas,paint)
             canvas.restore()
         }
-        line(if (darkMode) 0xff8f83b0.toInt() else 0xffada0bd.toInt(), 2.6f)
+        line(if (darkMode) 0xff8291a6.toInt() else 0xff7d899a.toInt(), 2.6f)
         if (!freehand) paint.pathEffect = dotted
         picture.outlines.forEach { canvas.drawPath(it, paint) }
         paint.pathEffect = null
@@ -735,6 +783,11 @@ internal class DrawingBoard(context: Context, private val sound: (Cue) -> Unit, 
                     val start = paintPlans[colors.size].sample(0f)
                     tip[0] = start.x
                     tip[1] = start.y
+                }
+                if (mode == Mode.FOLLOW) {
+                    val coverage = if (outline < 1f) outlineCoverage[strokeIndex(outlineDistance)] else fillCoverage[colors.size]
+                    val point = toolPosition?.let { PaintPoint(it.x, it.y) } ?: coverage.guide
+                    if (point != null) { tip[0] = point.x; tip[1] = point.y }
                 }
                 drawCrayon(canvas,selected ?: picture.swatches.first().second)
             }

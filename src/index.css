@@ -2,61 +2,97 @@
 
 @layer base {
   :root {
-    --lc-cream: #f4eefb;
-    --lc-paper: #fffdf8;
-    --lc-canvas-paper: #fffdf8;
-    --lc-well: #f7f2fc;
-    --lc-well-border: #e7ddf3;
-    --lc-divider: #f1eaf8;
-    --lc-purple: #655099;
-    --lc-purple-hover: #725ba8;
-    --lc-purple-deep: #463570;
-    --lc-purple-soft: #ece2fa;
-    --lc-purple-soft-hover: #e1d2f6;
-    --lc-purple-soft-deep: #cdbce6;
-    --lc-paper-lip: #e2d7ef;
-    --lc-paper-lip-hover: #d5c5ea;
-    --lc-border: #dfd4ec;
-    --lc-ink: #302940;
-    --lc-ink-muted: rgba(48, 41, 64, 0.68);
-    --lc-lesson-ink: #7353ad;
-    --lc-gold: #ffbf46;
-    --lc-on-bg: #e5f5ec;
-    --lc-on-bg-hover: #d8efe2;
-    --lc-on-fg: #1f5c3d;
-    --lc-on-lip: #b7dfc9;
-    --lc-ring: rgba(110, 85, 153, 0.6);
-    --lc-selected-tile-bg: #ede4fa;
+    --lc-space-1: 4px;
+    --lc-space-2: 8px;
+    --lc-space-3: 12px;
+    --lc-space-4: 16px;
+    --lc-space-5: 24px;
+    --lc-space-6: 32px;
+    --lc-control-radius: 16px;
+    --lc-surface-radius: 24px;
+    --lc-hit-target: 48px;
+    --lc-studio-bg: #f6f5ef;
+    --lc-surface: #fffefa;
+    --lc-canvas: #fffefa;
+    --lc-well: #eef1f4;
+    --lc-well-border: #dce2e9;
+    --lc-divider: #e8edf1;
+    --lc-brand: #3457e8;
+    --lc-primary-ink: #ffffff;
+    --lc-brand-hover: #2e4fd8;
+    --lc-brand-deep: #203bb7;
+    --lc-brand-soft: #e7ecff;
+    --lc-brand-soft-hover: #dce4ff;
+    --lc-brand-soft-deep: #c5d0f4;
+    --lc-paper-lip: #e4e9ef;
+    --lc-paper-lip-hover: #d4dce7;
+    --lc-border: #d9e0e8;
+    --lc-ink: #18243a;
+    --lc-ink-muted: rgba(24, 36, 58, 0.72);
+    --lc-lesson-ink: #2d4fce;
+    --lc-gold: #ffc857;
+    --lc-coral: #f27464;
+    --lc-on-bg: #e4f3e9;
+    --lc-on-bg-hover: #d8eddf;
+    --lc-on-fg: #1d5c3c;
+    --lc-on-lip: #b9d9c4;
+    --lc-ring: rgba(52, 87, 232, 0.62);
+    --lc-selected-tile-bg: #e7ecff;
+    --lc-panel-shadow: 0 6px 24px rgba(24, 36, 58, 0.055);
+
+    /* Compatibility aliases for existing view classes. */
+    --lc-cream: var(--lc-studio-bg);
+    --lc-paper: var(--lc-surface);
+    --lc-canvas-paper: var(--lc-canvas);
+    --lc-purple: var(--lc-brand);
+    --lc-purple-hover: var(--lc-brand-hover);
+    --lc-purple-deep: var(--lc-brand-deep);
+    --lc-purple-soft: var(--lc-brand-soft);
+    --lc-purple-soft-hover: var(--lc-brand-soft-hover);
+    --lc-purple-soft-deep: var(--lc-brand-soft-deep);
   }
 
-  /* Eye-comfort warm twilight dark mode (low glare, high legibility for kids) */
+  /* Deep ink surfaces keep the drawing and its original pigments unchanged. */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --lc-cream: #1b1726;
-    --lc-paper: #252035;
-    --lc-canvas-paper: #2b253c;
-    --lc-well: #1f1a2e;
-    --lc-well-border: #3a3252;
-    --lc-divider: #352e4a;
-    --lc-purple: #7d66ba;
-    --lc-purple-hover: #8d76ca;
-    --lc-purple-deep: #4c3b7a;
-    --lc-purple-soft: #332c47;
-    --lc-purple-soft-hover: #3f3757;
-    --lc-purple-soft-deep: #181424;
-    --lc-paper-lip: #181424;
-    --lc-paper-lip-hover: #4e446b;
-    --lc-border: #3f3758;
-    --lc-ink: #f0ebf8;
-    --lc-ink-muted: rgba(240, 235, 248, 0.72);
-    --lc-lesson-ink: #b79cf7;
-    --lc-gold: #ffcf66;
-    --lc-on-bg: #223b33;
-    --lc-on-bg-hover: #2a493f;
-    --lc-on-fg: #9ce0be;
-    --lc-on-lip: #142620;
-    --lc-ring: rgba(183, 156, 247, 0.72);
-    --lc-selected-tile-bg: #3b3158;
+    --lc-studio-bg: #121b2b;
+    --lc-surface: #1d2a3d;
+    --lc-canvas: #263348;
+    --lc-well: #202c3e;
+    --lc-well-border: #35445a;
+    --lc-divider: #2e3b50;
+    --lc-brand: #8da2ff;
+    --lc-primary-ink: #121b2b;
+    --lc-brand-hover: #a1b1ff;
+    --lc-brand-deep: #4058bd;
+    --lc-brand-soft: #2b3a56;
+    --lc-brand-soft-hover: #354663;
+    --lc-brand-soft-deep: #17243a;
+    --lc-paper-lip: #152238;
+    --lc-paper-lip-hover: #3b4c65;
+    --lc-border: #3b4a60;
+    --lc-ink: #f3f5f7;
+    --lc-ink-muted: rgba(243, 245, 247, 0.76);
+    --lc-lesson-ink: #a9b8ff;
+    --lc-gold: #ffd36f;
+    --lc-coral: #ff9688;
+    --lc-on-bg: #203d35;
+    --lc-on-bg-hover: #294c40;
+    --lc-on-fg: #a5e5c4;
+    --lc-on-lip: #132d26;
+    --lc-ring: rgba(141, 162, 255, 0.78);
+    --lc-selected-tile-bg: #2c3d5d;
+    --lc-panel-shadow: 0 8px 26px rgba(0, 0, 0, 0.2);
+
+    --lc-cream: var(--lc-studio-bg);
+    --lc-paper: var(--lc-surface);
+    --lc-canvas-paper: var(--lc-canvas);
+    --lc-purple: var(--lc-brand);
+    --lc-purple-hover: var(--lc-brand-hover);
+    --lc-purple-deep: var(--lc-brand-deep);
+    --lc-purple-soft: var(--lc-brand-soft);
+    --lc-purple-soft-hover: var(--lc-brand-soft-hover);
+    --lc-purple-soft-deep: var(--lc-brand-soft-deep);
   }
 
   html,
@@ -76,7 +112,13 @@
   }
 }
 
-/* Tactile storybook button system with unmistakable pressed states */
+.lc-panel {
+  border: 1px solid var(--lc-border);
+  border-radius: var(--lc-surface-radius);
+  background-color: var(--lc-surface);
+  box-shadow: var(--lc-panel-shadow);
+}
+
 .lc-btn {
   position: relative;
   transition:
@@ -88,137 +130,128 @@
   outline: none;
 }
 
+.lc-btn:not(.lc-btn-swatch) {
+  min-width: var(--lc-hit-target);
+  min-height: var(--lc-hit-target);
+  border-radius: var(--lc-control-radius);
+}
+
+.lc-btn-swatch {
+  border-radius: 18px;
+}
+
 .lc-btn:focus-visible {
-  outline: 3px solid var(--lc-purple);
-  outline-offset: 2px;
+  outline: 3px solid var(--lc-brand);
+  outline-offset: 3px;
 }
 
 .lc-btn-primary {
-  background-color: var(--lc-purple);
-  color: #ffffff;
+  background-color: var(--lc-brand);
+  color: var(--lc-primary-ink);
   box-shadow:
-    0 4px 0 var(--lc-purple-deep),
-    0 8px 18px rgba(42, 30, 74, 0.24);
+    0 2px 0 var(--lc-brand-deep),
+    0 5px 12px rgba(24, 36, 58, 0.18);
 }
 
 .lc-btn-primary:hover:not(:disabled) {
-  background-color: var(--lc-purple-hover);
+  background-color: var(--lc-brand-hover);
   transform: translateY(-1px);
   box-shadow:
-    0 5px 0 var(--lc-purple-deep),
-    0 10px 20px rgba(42, 30, 74, 0.28);
+    0 3px 0 var(--lc-brand-deep),
+    0 7px 14px rgba(24, 36, 58, 0.2);
 }
 
 .lc-btn-primary:active:not(:disabled),
 .lc-btn-primary[data-pressed="true"] {
-  transform: translateY(3px) scale(0.985);
+  transform: translateY(1px) scale(0.99);
   box-shadow:
-    0 1px 0 var(--lc-purple-deep),
-    0 2px 6px rgba(42, 30, 74, 0.2);
+    0 1px 0 var(--lc-brand-deep),
+    0 2px 5px rgba(24, 36, 58, 0.16);
 }
 
 .lc-btn-soft {
-  background-color: var(--lc-purple-soft);
+  background-color: var(--lc-brand-soft);
   color: var(--lc-ink);
-  box-shadow: 0 3px 0 var(--lc-purple-soft-deep);
+  box-shadow: 0 2px 0 var(--lc-brand-soft-deep);
 }
 
 .lc-btn-soft:hover:not(:disabled) {
-  background-color: var(--lc-purple-soft-hover);
+  background-color: var(--lc-brand-soft-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--lc-purple-soft-deep);
+  box-shadow: 0 3px 0 var(--lc-brand-soft-deep);
 }
 
 .lc-btn-soft:active:not(:disabled),
 .lc-btn-soft[data-pressed="true"] {
-  transform: translateY(2.5px) scale(0.98);
-  box-shadow: 0 1px 0 var(--lc-purple-soft-deep);
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 1px 0 var(--lc-brand-soft-deep);
 }
 
 .lc-btn-on {
   background-color: var(--lc-on-bg);
   color: var(--lc-on-fg);
-  box-shadow: 0 3px 0 var(--lc-on-lip);
+  box-shadow: 0 2px 0 var(--lc-on-lip);
 }
 
 .lc-btn-on:hover:not(:disabled) {
   background-color: var(--lc-on-bg-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--lc-on-lip);
+  box-shadow: 0 3px 0 var(--lc-on-lip);
 }
 
 .lc-btn-on:active:not(:disabled),
 .lc-btn-on[data-pressed="true"] {
-  transform: translateY(2.5px) scale(0.98);
+  transform: translateY(1px) scale(0.99);
   box-shadow: 0 1px 0 var(--lc-on-lip);
 }
 
 .lc-btn-paper {
   background-color: var(--lc-paper);
   color: var(--lc-ink);
-  box-shadow: 0 3px 0 var(--lc-paper-lip);
+  box-shadow: 0 2px 0 var(--lc-paper-lip);
 }
 
 .lc-btn-paper:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--lc-paper-lip-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--lc-paper-lip-hover);
 }
 
 .lc-btn-paper:active:not(:disabled),
 .lc-btn-paper[data-pressed="true"] {
-  transform: translateY(2px) scale(0.975);
+  transform: translateY(1px) scale(0.99);
   box-shadow: 0 1px 0 var(--lc-paper-lip-hover);
 }
 
 .lc-btn-swatch {
   box-shadow:
-    0 5px 0 rgba(20, 16, 30, 0.36),
-    inset 0 3px 0 rgba(255, 255, 255, 0.32);
+    0 2px 0 rgba(24, 36, 58, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 .lc-btn-swatch:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.015);
+  transform: translateY(-1px);
   box-shadow:
-    0 7px 0 rgba(20, 16, 30, 0.4),
-    inset 0 3px 0 rgba(255, 255, 255, 0.4);
+    0 3px 0 rgba(24, 36, 58, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 .lc-btn-swatch:active:not(:disabled),
 .lc-btn-swatch[data-pressed="true"] {
-  transform: translateY(4px) scale(0.965);
+  transform: translateY(1px) scale(0.99);
   box-shadow:
-    0 1px 0 rgba(20, 16, 30, 0.36),
-    inset 0 2px 0 rgba(255, 255, 255, 0.22);
+    0 1px 0 rgba(24, 36, 58, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
-/* Studio background subtle pastel warmth in light mode, cozy twilight nebula in dark mode */
 .lc-studio-bg {
-  background-color: var(--lc-cream);
-  background-image:
-    radial-gradient(circle at 14% 16%, rgba(255, 191, 70, 0.16) 0%, transparent 34%),
-    radial-gradient(circle at 88% 18%, rgba(88, 188, 242, 0.15) 0%, transparent 32%),
-    radial-gradient(circle at 82% 86%, rgba(250, 116, 129, 0.14) 0%, transparent 34%),
-    radial-gradient(circle at 18% 84%, rgba(88, 202, 148, 0.14) 0%, transparent 34%);
-}
-
-:root[data-theme="dark"] .lc-studio-bg {
-  background-color: var(--lc-cream);
-  background-image:
-    radial-gradient(circle at 14% 16%, rgba(125, 102, 186, 0.16) 0%, transparent 38%),
-    radial-gradient(circle at 86% 20%, rgba(72, 128, 178, 0.12) 0%, transparent 36%),
-    radial-gradient(circle at 80% 85%, rgba(168, 92, 128, 0.1) 0%, transparent 36%),
-    radial-gradient(circle at 18% 84%, rgba(68, 148, 118, 0.1) 0%, transparent 36%);
+  background-color: var(--lc-studio-bg);
 }
 
 /* Playful animations */
 @keyframes lc-pop-in {
   0% {
     opacity: 0;
-    transform: scale(0.86) translateY(10px);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.03) translateY(-2px);
+    transform: translateY(4px) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -229,7 +262,7 @@
 @keyframes lc-stage-swap {
   0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.985);
+    transform: translateY(3px);
   }
   100% {
     opacity: 1;
@@ -238,25 +271,24 @@
 }
 
 @keyframes lc-star-pulse {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
+  0% {
+    transform: scale(0.94);
   }
-  50% {
-    transform: scale(1.14) rotate(8deg);
+  100% {
+    transform: scale(1);
   }
 }
 
 .lc-pop-in {
-  animation: lc-pop-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lc-pop-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .lc-stage-swap {
-  animation: lc-stage-swap 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lc-stage-swap 170ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .lc-star-pulse {
-  animation: lc-star-pulse 1.5s ease-in-out infinite;
+  animation: lc-star-pulse 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .lc-card-stage {
@@ -276,5 +308,20 @@
   .lc-btn,
   .lc-card-flip {
     transition-duration: 0.01ms !important;
+  }
+  .lc-card-flip {
+    transform: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --lc-border: #748197;
+    --lc-well-border: #748197;
+  }
+
+  :root[data-theme="dark"] {
+    --lc-border: #9eacc0;
+    --lc-well-border: #9eacc0;
   }
 }

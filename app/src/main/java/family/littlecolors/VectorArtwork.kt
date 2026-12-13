@@ -45,7 +45,7 @@ internal fun Picture.drawIllustration(canvas: Canvas, pen: Paint, colors: List<I
     }
     drawMarks(canvas, pen)
     pen.style = Paint.Style.STROKE
-    pen.color = if (darkMode) 0xffe8e1f7.toInt() else ink
+    pen.color = if (darkMode) 0xfff3f5f7.toInt() else ink
     pen.strokeWidth = 4.8f
     pen.strokeJoin = Paint.Join.ROUND
     outlines.forEach { canvas.drawPath(it, pen) }

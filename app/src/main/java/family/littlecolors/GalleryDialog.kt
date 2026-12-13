@@ -110,7 +110,7 @@ internal class GalleryDialog(
         filterButtons.forEach { (tab, button) ->
             button.isSelected = tab == filter
             button.setTextColor(if (tab == filter) Color.WHITE else theme.ink)
-            button.background = rounded(if (tab == filter) theme.purple else theme.soft)
+            button.background = rounded(if (tab == filter) theme.accent else theme.soft)
         }
         body.removeAllViews()
         val selected = items.find { it.id == selectedId }
@@ -173,7 +173,7 @@ internal class GalleryDialog(
                             maxLines = 1
                             ellipsize = android.text.TextUtils.TruncateAt.END
                         })
-                        addView(label("", 12f, theme.purple))
+                        addView(label("", 12f, theme.accent))
                         addView(label("", 11f, theme.muted))
                     }
                     (card.getChildAt(0) as ImageView).apply {

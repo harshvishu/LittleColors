@@ -2,11 +2,8 @@ package family.littlecolors
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 
 internal object KeepsakeRenderer {
@@ -18,15 +15,6 @@ internal object KeepsakeRenderer {
             val theme = StudioTheme(item.darkMode)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             canvas.drawColor(theme.background)
-            for ((x, y, color) in listOf(
-                Triple(160f, 140f, theme.gold), Triple(920f, 180f, 0xff58bcf2.toInt()),
-                Triple(880f, 820f, 0xfffa7481.toInt())
-            )) {
-                val glow = (color and 0x00ffffff) or 0x28000000
-                paint.shader = RadialGradient(x, y, 340f, glow, Color.TRANSPARENT, Shader.TileMode.CLAMP)
-                canvas.drawRect(0f, 0f, 1080f, 960f, paint)
-            }
-            paint.shader = null
             paint.color = theme.paper
             val card = RectF(36f, 36f, 1044f, 924f)
             canvas.drawRoundRect(card, 40f, 40f, paint)
@@ -70,7 +58,7 @@ internal object KeepsakeRenderer {
                 canvas.drawText(label, x, y, paint)
             }
             text(item.title, 122f, 862f, 32f, theme.ink, 510f)
-            text(item.modeLabel, 122f, 890f, 20f, theme.purple, 510f)
+            text(item.modeLabel, 122f, 890f, 20f, theme.accent, 510f)
             text("Little Colors", 1006f, 861f, 21f, theme.ink, 325f, true)
             text(item.timestampLabel, 1006f, 889f, 18f, theme.muted, 325f, true)
             return output

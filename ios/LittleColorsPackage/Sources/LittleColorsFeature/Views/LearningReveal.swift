@@ -40,7 +40,7 @@ struct LearningRevealArtwork: View {
                 Button(action: { replay?() }) {
                     Text(lesson.revealCaption).font(.system(size: 28, weight: .heavy, design: .rounded))
                         .multilineTextAlignment(.center).minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }.buttonStyle(.plain).foregroundStyle(StudioTheme(dark: dark).ink)
                     .accessibilityIdentifier("reveal-caption")
             }.padding(12)

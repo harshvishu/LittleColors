@@ -20,7 +20,7 @@ struct PlayScreen: View {
                     if session.introVisible {
                         theme.canvas
                         Text(session.lesson.symbol).font(.system(size: 160, weight: .heavy, design: .rounded))
-                            .foregroundStyle(theme.purple).accessibilityIdentifier("lesson-intro")
+                            .foregroundStyle(theme.accent).accessibilityIdentifier("lesson-intro")
                     }
                 }
                 if session.engine.status.choosing && !session.resumeRequired { picker }
@@ -34,7 +34,7 @@ struct PlayScreen: View {
                 if session.resumeRequired {
                     theme.background.opacity(0.92)
                     VStack(spacing: 20) {
-                        Image(systemName: "pause.circle.fill").font(.system(size: 42)).foregroundStyle(theme.purple)
+                        Image(systemName: "pause.circle.fill").font(.system(size: 42)).foregroundStyle(theme.accent)
                         Text("Play paused").font(.title2.bold())
                         Text(session.guidedAccess ? "Guided Access is active." : "Guided Access is not active. You can enable it with your device's shortcut.")
                             .multilineTextAlignment(.center)
@@ -59,18 +59,20 @@ struct PlayScreen: View {
             VStack(spacing: 2) {
                 Text(session.engine.status.choosing ? "Pick a color" :
                         session.preferences.learningSelected ? session.lesson.symbol : session.picture.name)
-                    .font(.system(size: 20, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+                    .font(.system(size: 18, weight: .heavy, design: .rounded))
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
                 Text(session.revealed ? "Tap to hear again" : session.engine.status.hint)
-                    .font(.system(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    .font(.system(size: 11, weight: .semibold))
+                    .multilineTextAlignment(.center).lineLimit(2)
                     .foregroundStyle(theme.muted)
             }.frame(maxWidth: .infinity)
             if session.preferences.learningSelected {
                 Button(action: session.replay) { Image(systemName: "speaker.wave.2.fill") }
-                    .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 44)
+                    .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 48)
                     .accessibilityLabel("Replay narration").accessibilityIdentifier("replay-narration")
             }
             Button(action: session.manualCapture) { Image(systemName: "camera.fill") }
-                .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 44)
+                .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 48)
                 .accessibilityLabel("Save snapshot to Gallery").accessibilityIdentifier("camera")
             HoldControl(symbol: theme.dark ? "sun.max.fill" : "moon.fill", title: "Hold to change theme",
                         duration: 1.2, dark: theme.dark, enabled: session.active, identifier: "theme-hold",
@@ -124,7 +126,7 @@ struct PlayScreen: View {
         GeometryReader { geometry in
             let columns = geometry.size.width > 600 || geometry.size.width > geometry.size.height ? 3 : 2
             let rows = 6 / columns
-            let height = max(38, (geometry.size.height - 32 - CGFloat(rows - 1) * 12) / CGFloat(rows) - 6)
+            let height = max(48, (geometry.size.height - 32 - CGFloat(rows - 1) * 12) / CGFloat(rows) - 6)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: columns), spacing: 12) {
                 ForEach(session.picture.swatches, id: \.name) { swatch in
                     paintCard(swatch, height: height)
@@ -141,11 +143,12 @@ struct PlayScreen: View {
                 Spacer(minLength: 0)
                 Image(systemName: suggested ? "hand.point.up.left.fill" : "paintpalette.fill")
                     .font(.system(size: min(45, height / 3), weight: .bold))
-                    .foregroundStyle(suggested ? theme.purple : theme.ink.opacity(0.3))
+                    .foregroundStyle(suggested ? theme.accent : theme.ink.opacity(0.3))
                     .padding(8).background(theme.paper.opacity(suggested ? 0.9 : 0.3), in: Circle())
                 Spacer(minLength: 0)
                 Text(swatch.name).font(.system(size: 18, weight: .heavy, design: .rounded))
-                    .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 8).padding(.vertical, 4)
+                    .multilineTextAlignment(.center).lineLimit(2)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(theme.paper.opacity(0.95), in: RoundedRectangle(cornerRadius: 10))
             }.foregroundStyle(theme.ink).padding(10).frame(maxWidth: .infinity).frame(height: height)
                 .background(swatch.color.color, in: RoundedRectangle(cornerRadius: 20))
@@ -166,8 +169,8 @@ struct PlayScreen: View {
                     .padding(3)
                     .overlay(RoundedRectangle(cornerRadius: 17)
                         .stroke(session.engine.status.selected == swatch.color
-                                && !session.engine.status.erasing ? theme.purple : .clear, lineWidth: 3))
-                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                                && !session.engine.status.erasing ? theme.accent : .clear, lineWidth: 3))
+                    .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(swatch.name)
             .accessibilityIdentifier("swatch-\(PlaySession.slug(swatch.name))")
     }

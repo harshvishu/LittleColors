@@ -3,6 +3,45 @@ export interface Point {
   y: number;
 }
 
+export class TargetCoverage {
+  readonly cells: { from: Point; to: Point; length: number; covered: boolean }[] = [];
+  private coveredLength = 0;
+  private totalLength = 0;
+
+  constructor(segments: readonly { from: Point; to: Point }[], readonly radius: number) {
+    for (const { from, to } of segments) {
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      const count = Math.max(1, Math.ceil(length / 4));
+      for (let i = 0; i < count; i++) {
+        const point = (t: number) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+        this.cells.push({ from: point(i / count), to: point((i + 1) / count), length: Math.max(length, 0.001) / count, covered: false });
+      }
+      this.totalLength += Math.max(length, 0.001);
+    }
+  }
+
+  get progress(): number { return this.totalLength > 0 ? this.coveredLength / this.totalLength : 0; }
+  get complete(): boolean { return this.progress >= 0.9; }
+  get guide(): Point | undefined { return this.cells.find(cell => !cell.covered)?.from; }
+
+  mark(from: Point, to: Point): boolean {
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const squared = dx * dx + dy * dy;
+    if (squared < 0.04) return false;
+    let changed = false;
+    for (const cell of this.cells) {
+      if (cell.covered) continue;
+      const x = (cell.from.x + cell.to.x) / 2, y = (cell.from.y + cell.to.y) / 2;
+      const t = Math.max(0, Math.min(1, ((x - from.x) * dx + (y - from.y) * dy) / squared));
+      if (Math.hypot(x - from.x - t * dx, y - from.y - t * dy) > this.radius) continue;
+      cell.covered = true;
+      this.coveredLength += cell.length;
+      changed = true;
+    }
+    return changed;
+  }
+}
+
 export interface Rect {
   left: number;
   top: number;
@@ -34,10 +73,10 @@ export interface SampledPath {
 
 export const SWEEP_END = 0.84;
 export const FILL_TILT = 0.28;
-export const INK_HEX = '#302940';
-export const DARK_INK_HEX = '#e8e1f7';
-export const LESSON_INK_HEX = '#7353ad';
-export const DARK_LESSON_INK_HEX = '#b79cf7';
+export const INK_HEX = '#18243a';
+export const DARK_INK_HEX = '#f3f5f7';
+export const LESSON_INK_HEX = '#2d4fce';
+export const DARK_LESSON_INK_HEX = '#a9b8ff';
 
 /**
  * Returns true when the next coloring region shares the same recommended color

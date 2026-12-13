@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.PointF
+import android.graphics.PathMeasure
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -160,7 +161,7 @@ class NativeParityTest {
         }
         repeat(12) {
             instrumentation.runOnMainSync { board.guidePoint(1f, target) }
-            touch(board, MotionEvent.ACTION_MOVE, target.x, target.y)
+            touch(board, MotionEvent.ACTION_MOVE, target.x + 2f, target.y)
             SystemClock.sleep(25)
         }
         touch(board, MotionEvent.ACTION_UP, target.x, target.y)
@@ -174,7 +175,7 @@ class NativeParityTest {
         }
         touch(board, MotionEvent.ACTION_DOWN, target.x, target.y)
         instrumentation.runOnMainSync { board.guidePoint(1f, target) }
-        touch(board, MotionEvent.ACTION_MOVE, target.x, target.y)
+        touch(board, MotionEvent.ACTION_MOVE, target.x + 2f, target.y)
         touch(board, MotionEvent.ACTION_CANCEL, target.x, target.y)
         lateinit var cancelled: Bitmap
         instrumentation.runOnMainSync { cancelled = board.snapshotBitmap() }
@@ -184,6 +185,67 @@ class NativeParityTest {
             assertTrue("Cancel must discard pending Follow Along motion", cancelled.sameAs(later))
             cancelled.recycle()
             later.recycle()
+        }
+    }
+
+    @Test fun followAcceptsFarOutlineEntryAndReverseScribblingWithoutGuideChasing() {
+        val board = board(DrawingBoard.Mode.FOLLOW)
+        val path = pictures[0].outlines.first()
+        val measure = PathMeasure(path, false)
+        val point = FloatArray(2)
+        fun location(fraction: Float): PointF {
+            measure.getPosTan(measure.length * fraction, point, null)
+            return PointF(-20f + point[0] * 2f, point[1] * 2f)
+        }
+        lateinit var before: Bitmap
+        instrumentation.runOnMainSync { before = board.snapshotBitmap() }
+        val entry = location(.6f)
+        touch(board, MotionEvent.ACTION_DOWN, entry.x, entry.y)
+        for (step in 0..5) {
+            val next = location(.6f - step * .01f)
+            touch(board, MotionEvent.ACTION_MOVE, next.x, next.y)
+        }
+        touch(board, MotionEvent.ACTION_CANCEL)
+        instrumentation.runOnMainSync {
+            val after = board.snapshotBitmap()
+            assertFalse("Reverse movement far from the initial guide must mark the outline", before.sameAs(after))
+            assertFalse(board.choosing)
+            assertEquals("Draw on the dotted outline", board.hint)
+            before.recycle()
+            after.recycle()
+        }
+    }
+
+    @Test fun followPaintAppearsUnderFingerAndStaysInsideTarget() {
+        val board = board(DrawingBoard.Mode.FOLLOW)
+        val measure = PathMeasure(pictures[0].outlines.first(), false)
+        val point = FloatArray(2)
+        measure.getPosTan(measure.length, point, null)
+        touch(board, MotionEvent.ACTION_DOWN, -20f + point[0] * 2f, point[1] * 2f)
+        var distance = measure.length
+        while (distance > 0f) {
+            distance = (distance - 4f).coerceAtLeast(0f)
+            measure.getPosTan(distance, point, null)
+            touch(board, MotionEvent.ACTION_MOVE, -20f + point[0] * 2f, point[1] * 2f)
+        }
+        touch(board, MotionEvent.ACTION_UP)
+        lateinit var before: Bitmap
+        instrumentation.runOnMainSync {
+            assertTrue(board.choosing)
+            board.pick(0xfff02030.toInt())
+            before = board.snapshotBitmap()
+        }
+        touch(board, MotionEvent.ACTION_DOWN, 240f, 260f)
+        touch(board, MotionEvent.ACTION_MOVE, 360f, 260f)
+        touch(board, MotionEvent.ACTION_CANCEL)
+        instrumentation.runOnMainSync {
+            val after = board.snapshotBitmap()
+            assertEquals(0xfff02030.toInt(), after.getPixel(290, 260))
+            assertEquals(before.getPixel(140, 260), after.getPixel(140, 260))
+            assertEquals(before.getPixel(300, 100), after.getPixel(300, 100))
+            assertFalse(board.done)
+            before.recycle()
+            after.recycle()
         }
     }
 

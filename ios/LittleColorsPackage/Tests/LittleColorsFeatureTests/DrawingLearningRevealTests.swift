@@ -38,7 +38,7 @@ struct DrawingLearningRevealTests {
         let raster = try LearningRevealRenderer.render(lesson: lesson, dark: dark, width: width, height: height)
         #expect(raster.width == width && raster.height == height)
         let bytes = [UInt8](raster.rgba)
-        let background: [UInt8] = dark ? [0x2b, 0x25, 0x3c, 0xff] : [0xff, 0xfd, 0xf8, 0xff]
+        let background: [UInt8] = dark ? [0x26, 0x33, 0x48, 0xff] : [0xff, 0xfe, 0xfa, 0xff]
         #expect(Array(bytes[0..<4]) == background)
         let colors = Set(lesson.illustration.regions.compactMap { vector -> UInt32? in
             let rgb = vector.color.argb & 0x00ffffff
@@ -71,7 +71,7 @@ struct DrawingLearningRevealTests {
             #expect(foreground > minimum, "Object \(slot + 1) has no visible artwork at \(size)")
             #expect(colored > minimum, "Object \(slot + 1) has no illustration fill at \(size)")
         }
-        let ink: [UInt8] = dark ? [0xf0, 0xeb, 0xf8] : [0x30, 0x29, 0x40]
+        let ink: [UInt8] = dark ? [0xf3, 0xf5, 0xf7] : [0x18, 0x24, 0x3a]
         var captionPixels = 0, leftmost = width, rightmost = 0
         for y in (height - 56)..<(height - 12) {
             for x in 12..<(width - 12) {

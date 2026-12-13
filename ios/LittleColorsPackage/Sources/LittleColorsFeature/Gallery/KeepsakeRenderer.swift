@@ -21,36 +21,22 @@ enum KeepsakeRenderer {
         }
         context.translateBy(x: 0, y: 960)
         context.scaleBy(x: 1, y: -1)
-        context.setFillColor(color(dark ? 0x1b1726 : 0xf4eefb))
+        context.setFillColor(color(dark ? 0x121b2b : 0xf6f5ef))
         context.fill(CGRect(x: 0, y: 0, width: 1080, height: 960))
-        let glows: [(CGFloat, CGFloat, CGFloat, UInt32, CGFloat)] = dark
-            ? [(160, 140, 340, 0x7d66ba, 0.2), (920, 180, 320, 0x4880b2, 0.16),
-               (880, 820, 340, 0xa85c80, 0.14)]
-            : [(160, 140, 340, 0xffbf46, 0.2), (920, 180, 320, 0x58bcf2, 0.18),
-               (880, 820, 340, 0xfa7481, 0.16)]
-        for (x, y, radius, rgb, alpha) in glows {
-            guard let gradient = CGGradient(colorsSpace: space,
-                                            colors: [color(rgb, alpha), color(rgb, 0)] as CFArray,
-                                            locations: [0, 1]) else {
-                throw GalleryError.storage("Could not render the keepsake background.")
-            }
-            context.drawRadialGradient(gradient, startCenter: CGPoint(x: x, y: y), startRadius: 0,
-                                       endCenter: CGPoint(x: x, y: y), endRadius: radius, options: [])
-        }
         let card = CGPath(roundedRect: CGRect(x: 36, y: 36, width: 1008, height: 888),
                           cornerWidth: 40, cornerHeight: 40, transform: nil)
         context.addPath(card)
-        context.setFillColor(color(dark ? 0x252035 : 0xfffdf8))
+        context.setFillColor(color(dark ? 0x1d2a3d : 0xfffefa))
         context.fillPath()
         context.addPath(card)
-        context.setStrokeColor(color(dark ? 0x3f3758 : 0xdfd4ec))
+        context.setStrokeColor(color(dark ? 0x3b4a60 : 0xd9e0e8))
         context.setLineWidth(4)
         context.strokePath()
 
         let stage = CGRect(x: 60, y: 60, width: 960, height: 728)
         context.saveGState()
         context.addPath(CGPath(roundedRect: stage, cornerWidth: 28, cornerHeight: 28, transform: nil))
-        context.setFillColor(color(dark ? 0x2b253c : 0xfffdf8))
+        context.setFillColor(color(dark ? 0x263348 : 0xfffefa))
         context.drawPath(using: .fill)
         context.addPath(CGPath(roundedRect: stage, cornerWidth: 28, cornerHeight: 28, transform: nil))
         context.clip()
@@ -66,7 +52,7 @@ enum KeepsakeRenderer {
         context.draw(source, in: CGRect(origin: .zero, size: size))
         context.restoreGState()
 
-        context.setStrokeColor(color(dark ? 0x352e4a : 0xf1eaf8))
+        context.setStrokeColor(color(dark ? 0x2e3b50 : 0xe8edf1))
         context.setLineWidth(2)
         context.move(to: CGPoint(x: 68, y: 804))
         context.addLine(to: CGPoint(x: 1012, y: 804))
@@ -80,10 +66,10 @@ enum KeepsakeRenderer {
             context.fillEllipse(in: CGRect(x: 90 + dx - radius, y: 864 + dy - radius,
                                            width: radius * 2, height: radius * 2))
         }
-        let ink: UInt32 = dark ? 0xf0ebf8 : 0x302940
+        let ink: UInt32 = dark ? 0xf3f5f7 : 0x18243a
         text(title, x: 122, baseline: 862, size: 32, color: color(ink), maxWidth: 510, context: context)
         text(modeLabel, x: 122, baseline: 890, size: 20,
-             color: color(dark ? 0xb79cf7 : 0x655099), maxWidth: 510, context: context)
+             color: color(dark ? 0xa9b8ff : 0x2d4fce), maxWidth: 510, context: context)
         text("Little Colors", x: 1006, baseline: 861, size: 21,
              color: color(ink, dark ? 0.85 : 0.82), maxWidth: 325, right: true, context: context)
         text(GalleryItem.timestamp(date), x: 1006, baseline: 889, size: 18,

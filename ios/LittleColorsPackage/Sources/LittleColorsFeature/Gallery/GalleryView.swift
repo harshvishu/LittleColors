@@ -21,9 +21,10 @@ struct GalleryView: View {
     @State private var revision = UUID()
     @State private var cache = GalleryThumbnailCache()
 
-    private var ink: Color { dark ? Color(red: 0.94, green: 0.92, blue: 0.97) : Color(red: 0.19, green: 0.16, blue: 0.25) }
-    private var paper: Color { dark ? Color(red: 0.15, green: 0.13, blue: 0.21) : Color(red: 1, green: 0.99, blue: 0.97) }
-    private var background: Color { dark ? Color(red: 0.11, green: 0.09, blue: 0.15) : Color(red: 0.96, green: 0.93, blue: 0.98) }
+    private var theme: StudioTheme { StudioTheme(dark: dark) }
+    private var ink: Color { theme.ink }
+    private var paper: Color { theme.paper }
+    private var background: Color { theme.background }
     private var visibleItems: [GalleryItem] { items.filter(filter.accepts) }
 
     var body: some View {
@@ -44,9 +45,10 @@ struct GalleryView: View {
                             Button { filter = choice } label: {
                                 Text(choice.label)
                                     .font(.system(.subheadline, design: .rounded, weight: .bold))
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(filter == choice ? Color.purple.opacity(dark ? 0.5 : 0.18) : paper,
-                                                in: Capsule())
+                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .background(filter == choice ? theme.soft : paper,
+                                                in: RoundedRectangle(cornerRadius: 16))
+                                    .foregroundStyle(filter == choice ? theme.accent : ink)
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(filter == choice ? [.isSelected] : [])
@@ -61,7 +63,7 @@ struct GalleryView: View {
                         } description: {
                             Text(loadError)
                         } actions: {
-                            Button("Try again") { Task { await reload() } }.frame(minHeight: 44)
+                            Button("Try again") { Task { await reload() } }.frame(minHeight: 48)
                         }
                     } else if visibleItems.isEmpty {
                         ContentUnavailableView(
@@ -100,12 +102,12 @@ struct GalleryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }.frame(minHeight: 44)
+                    Button("Done") { dismiss() }.frame(minHeight: 48)
                         .accessibilityIdentifier("gallery.done")
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button { Task { await reload() } } label: {
-                        Label("Refresh Gallery", systemImage: "arrow.clockwise").frame(minHeight: 44)
+                        Label("Refresh Gallery", systemImage: "arrow.clockwise").frame(minHeight: 48)
                     }.disabled(loading).accessibilityIdentifier("gallery.refresh")
                 }
             }
@@ -113,7 +115,7 @@ struct GalleryView: View {
                 detail(items.first(where: { $0.id == original.id }) ?? original)
             }
         }
-        .tint(dark ? Color(red: 0.77, green: 0.67, blue: 1) : .purple)
+        .tint(theme.accent)
         .preferredColorScheme(dark ? .dark : .light)
         .task { await reload() }
         .onReceive(NotificationCenter.default.publisher(for: .galleryStoreDidChange)) { _ in
@@ -151,7 +153,7 @@ struct GalleryView: View {
                 }
                 Button(role: .destructive) { pendingDelete = item } label: {
                     Label("Delete keepsake", systemImage: "trash")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }.buttonStyle(.bordered).disabled(deleting).accessibilityIdentifier("gallery.delete")
             }.padding(20).frame(maxWidth: 850).frame(maxWidth: .infinity)
         }
@@ -161,10 +163,10 @@ struct GalleryView: View {
 
     @ViewBuilder private func exportButtons(_ item: GalleryItem) -> some View {
         Button { onExport(item, true) } label: {
-            Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 44)
+            Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 48)
         }.buttonStyle(.borderedProminent).accessibilityIdentifier("gallery.share")
         Button { onExport(item, false) } label: {
-            Label("Save to Files", systemImage: "folder").frame(maxWidth: .infinity, minHeight: 44)
+            Label("Save to Files", systemImage: "folder").frame(maxWidth: .infinity, minHeight: 48)
         }.buttonStyle(.bordered).accessibilityIdentifier("gallery.files")
     }
 

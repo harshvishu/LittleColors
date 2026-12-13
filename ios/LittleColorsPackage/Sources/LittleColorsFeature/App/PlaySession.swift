@@ -56,7 +56,7 @@ final class PlaySession {
     @ObservationIgnored private var bounceID = UUID()
     @ObservationIgnored private var lastCamera = -Double.infinity
     @ObservationIgnored private(set) var introTask: Task<Void, Never>?
-    @ObservationIgnored private var transitionTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var transitionTask: Task<Void, Never>?
     @ObservationIgnored private var speechTask: Task<Void, Never>?
     @ObservationIgnored private var debounce: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
