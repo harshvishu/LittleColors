@@ -5,4 +5,5 @@ Dataset: The LJ Speech Dataset by Keith Ito and Linda Johnson, public domain.
 https://keithito.com/LJ-Speech-Dataset/
 
 Coloring swatch names (colors/*.wav)
-Offline recordings synthesized with macOS speech synthesis (say / afconvert, 22050 Hz 16-bit mono PCM).
+The original empty macOS-generated clips were replaced with Piper 1.4.2 and
+the same pinned en_US-ljspeech-medium voice and public-domain dataset listed above.

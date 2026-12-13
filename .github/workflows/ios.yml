@@ -1,0 +1,60 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Simulator tests and unsigned Release build
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.1.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Check copied resources and actual narration frames
+        run: |
+          npx tsx scripts/sync-ios-assets.ts --check
+          python3 scripts/repair-empty-narration.py --check
+      - name: Select dedicated phone and tablet simulators
+        run: |
+          echo "PHONE=$(xcrun simctl create LittleColors-Phone com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-1)" >> "$GITHUB_ENV"
+          echo "TABLET=$(xcrun simctl create LittleColors-Tablet com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-1)" >> "$GITHUB_ENV"
+      - name: Phone and tablet tests
+        run: |
+          xcrun simctl boot "$PHONE"
+          xcrun simctl bootstatus "$PHONE" -b
+          npx --yes xcodebuildmcp@2.5.2 simulator test \
+            --workspace-path ios/LittleColors.xcworkspace --scheme LittleColors --simulator-id "$PHONE"
+          xcrun simctl shutdown "$PHONE"
+          xcrun simctl boot "$TABLET"
+          xcrun simctl bootstatus "$TABLET" -b
+          npx --yes xcodebuildmcp@2.5.2 simulator test \
+            --workspace-path ios/LittleColors.xcworkspace --scheme LittleColors --simulator-id "$TABLET"
+      - name: Compile unsigned device Release
+        run: |
+          npx --yes xcodebuildmcp@2.5.2 device build \
+            --workspace-path ios/LittleColors.xcworkspace --scheme LittleColors \
+            --configuration Release --extra-args CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: little-colors-ios-verification
+          path: ~/Library/Developer/XcodeBuildMCP/workspaces/**/result-bundles/*.xcresult
+          if-no-files-found: warn
