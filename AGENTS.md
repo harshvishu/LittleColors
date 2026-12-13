@@ -10,7 +10,7 @@
 
 ## Architecture
 
-Little Colors is a single native Android application module with package and application ID `family.littlecolors`. The build uses Kotlin, JDK 17, minSdk 28, and compile/target SDK 36. UI is built with Android Views in code. Artwork, drawing, and overlays use Canvas.
+Little Colors has a native Android application and a React/TypeScript web application side by side. Android retains package/application ID `family.littlecolors`, Kotlin, JDK 17, minSdk 28 and compile/target SDK 36, with Views and Canvas. Web lives in `src/` and `public/`; use `npm run lint`, `npm test` and `npm run build` for web regression checks.
 
 | Area | Where to work |
 | --- | --- |
@@ -24,13 +24,13 @@ Kotlin source lives in `app/src/main/java/family/littlecolors/`. Coloring JSON i
 
 ## Decisions to preserve
 
-- **Coloring** has 100 ordered pages with picture-specific palettes. Assisted advances while the child holds a finger down. Follow Along advances with movement near the guide. Both trace the outline first and then fill regions one at a time. Freehand starts with the outline visible and offers swatches and an eraser that clears drawn ink.
-- **Learning** covers uppercase A–Z and numbers 1–10, with Assisted and Follow Along. A completed trace flips to an illustration and caption or a group of objects to count. The child can replay narration, tap the reveal to trace again, or advance. The last lesson in each book is remembered independently.
+- **Coloring** has 100 ordered pages with picture-specific palettes. Assisted advances while held; Follow Along advances near the guide. Both trace first, then use occlusion-aware connected-pocket paint plans. Matching adjacent recommended colors retain the actual selected color and skip the picker. Freehand offers ink-only erasing and hold-to-finish.
+- **Learning** covers uppercase A–Z and numbers 1–10. Reveal taps replay speech/bounce or count objects; explicit Trace again restarts. Each book remembers its last lesson independently.
 - **Parent controls** use Android screen pinning with an option to play unpinned. A two-second Home hold returns to the Parent menu. A five-second × hold closes the app and releases pinning. Keep these actions and the sound and music settings accessible on phone and tablet layouts.
-- **Privacy and persistence** are local. The app has no accounts, ads, analytics, tracking, or Internet permission. `SharedPreferences("play")` stores sound, music, the coloring mode and page, the active section, and learning settings. Drawings and trace progress stay in memory. Saved selections are indexes, so changing the order or removing catalog entries can change what an existing user sees. Preserve the legacy `free` preference fallback when editing mode loading.
+- **Privacy and persistence** are local. No accounts, ads, analytics, tracking or Internet permission. `SharedPreferences("play")` retains all legacy keys plus theme and Gallery auto-save. Editable progress lives in memory; flattened keepsakes persist in private files/SQLite excluded from backup. External export requires parent-confirmed unpin when pinned. Saved selections are indexes: preserve order and the legacy `free` fallback.
 - **Assets and distribution** use original artwork and attributed Twemoji adaptations (CC BY 4.0), with bundled Piper/LJSpeech narration. Update the relevant `CREDITS.txt` and `NOTICE` when provenance changes. App source and original assets use PolyForm Noncommercial 1.0.0. Keep the application ID and distribution signing continuity for F-Droid and Google Play updates. See [Play Store release and signing instructions](docs/play-store/README.md).
 
 ## Verification
 
-- Use JDK 17 and Android SDK 36. Run `./gradlew :app:assembleDebug :app:lintDebug` for app changes.
+- Use JDK 17 and Android SDK 36. Run `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` for app changes, plus `:app:connectedDebugAndroidTest` on a selected emulator/device.
 - Try the affected flow on a device or emulator. For drawing changes check the affected modes, lift and cancel behavior, and completion. For UI changes cover phone and tablet layouts and rotation where applicable. For session changes cover pinned and unpinned play, hold controls, and audio across pause and resume.

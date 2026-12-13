@@ -1,9 +1,9 @@
 schema: spec-driven
 
 context: |
-  Little Colors is an offline Android coloring and early-learning game for toddlers.
-  It uses one native Kotlin app module, Android Views and Canvas, JDK 17, and Android API 28 or later.
-  The app bundles artwork and audio. Settings stay on the device and drawings live in memory.
+  Little Colors is an offline coloring and early-learning game for toddlers with native Android and React web applications.
+  Android uses one Kotlin app module, Views and Canvas, JDK 17, and API 28 or later.
+  Both apps bundle artwork and audio. Settings and flattened Gallery PNGs stay local; editable drawing progress lives in memory.
   Read AGENTS.md for code ownership, existing decisions, and verification. The specs under openspec/specs describe current product behavior.
 
 rules:

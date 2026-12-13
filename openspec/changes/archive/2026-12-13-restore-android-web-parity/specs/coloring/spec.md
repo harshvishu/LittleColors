@@ -1,0 +1,69 @@
+## MODIFIED Requirements
+
+### Requirement: Assisted and Follow Along coloring
+
+The app SHALL trace the outline before offering colors. Painting SHALL follow clipped, inside-path crayon segments organized into connected pockets and avoid painting through concave gaps or upper-layer occluders. Assisted SHALL advance under a held touch; Follow Along SHALL advance with movement near the guide, bounded by the current stroke or pocket.
+
+#### Scenario: Choose a region color
+
+- **WHEN** an outline or region completes and the next region has a different recommended color
+- **THEN** the app opens the six-swatch picker and indicates the suggested color
+
+#### Scenario: Continue matching recommended colors
+
+- **WHEN** adjacent regions share a recommended color
+- **THEN** the app retains the actual chosen color and skips the picker, continuing a held Assisted touch but requiring a fresh Follow Along gesture
+
+#### Scenario: Finish a picture
+
+- **WHEN** the last region completes
+- **THEN** the app celebrates once and offers Again, Share and Next, wrapping after the last picture
+
+### Requirement: Freehand coloring
+
+The app SHALL show the outline, six swatches, an ink-only eraser, clear action and a 1.5-second hold-to-finish control.
+
+#### Scenario: Draw and erase
+
+- **WHEN** the child erases drawn ink
+- **THEN** the picture outline and original artwork remain intact
+
+#### Scenario: Finish Freehand
+
+- **WHEN** the Finish hold completes
+- **THEN** drawing locks and Again, Share and Next become available
+
+### Requirement: Spoken picture completion
+
+The app SHALL bundle an English recording of every coloring picture's name. Completion in Assisted, Follow Along or Freehand SHALL play the corresponding recording once when sound is enabled. Tapping finished artwork SHALL bounce it and replay its name without resetting the picture.
+
+#### Scenario: Hear the finished picture offline
+
+- **WHEN** the child finishes the final region or completes the Freehand Finish hold with sound enabled and no Internet connection
+- **THEN** the app says the picture's name after the completion cue
+
+#### Scenario: Finish with sound off
+
+- **WHEN** the child finishes a picture with sound disabled
+- **THEN** the app shows the completed picture without playing a spoken label
+
+#### Scenario: Leave the completed picture
+
+- **WHEN** the child advances, returns to the Parent menu or leaves the app before the recording ends
+- **THEN** the app cancels pending and active speech for that picture
+
+#### Scenario: Replay a completed picture
+
+- **WHEN** the child taps completed artwork with sound enabled
+- **THEN** the artwork bounces and its bundled name recording replays without restarting drawing
+
+## ADDED Requirements
+
+### Requirement: Theme-safe drawing
+
+The app SHALL support light and warm-twilight dark rendering without changing artwork colors or resetting progress.
+
+#### Scenario: Change theme during painting
+
+- **WHEN** the theme changes during an active drawing
+- **THEN** the board redraws its paper and guide ink while preserving strokes, chosen colors and progress
