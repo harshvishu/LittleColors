@@ -1,5 +1,51 @@
 import Foundation
 
+final class TargetCoverage {
+    struct Cell {
+        let from: PaintPoint
+        let to: PaintPoint
+        let length: Double
+        var covered = false
+    }
+    private(set) var cells: [Cell]
+    let radius: Double
+    private let totalLength: Double
+    private var coveredLength = 0.0
+    var progress: Double { totalLength > 0 ? coveredLength / totalLength : 0 }
+    var complete: Bool { progress >= 0.9 }
+    var guide: PaintPoint? { cells.first { !$0.covered }?.from }
+
+    init(segments: [(PaintPoint, PaintPoint)], radius: Double) {
+        self.radius = radius
+        cells = segments.flatMap { from, to in
+            let length = from.distance(to: to), count = max(1, Int(ceil(length / 4)))
+            return (0..<count).map { index in
+                Cell(from: from.interpolated(to: to, fraction: Double(index) / Double(count)),
+                     to: from.interpolated(to: to, fraction: Double(index + 1) / Double(count)),
+                     length: max(length, 0.001) / Double(count))
+            }
+        }
+        totalLength = cells.reduce(0) { $0 + $1.length }
+    }
+
+    @discardableResult
+    func mark(from: PaintPoint, to: PaintPoint) -> Bool {
+        let dx = to.x - from.x, dy = to.y - from.y, squared = dx * dx + dy * dy
+        guard squared >= 0.04 else { return false }
+        var changed = false
+        for index in cells.indices where !cells[index].covered {
+            let cell = cells[index]
+            let x = (cell.from.x + cell.to.x) / 2, y = (cell.from.y + cell.to.y) / 2
+            let t = min(1, max(0, ((x - from.x) * dx + (y - from.y) * dy) / squared))
+            guard hypot(x - from.x - t * dx, y - from.y - t * dy) <= radius else { continue }
+            cells[index].covered = true
+            coveredLength += cell.length
+            changed = true
+        }
+        return changed
+    }
+}
+
 struct PaintSegment {
     let from: PaintPoint
     let to: PaintPoint

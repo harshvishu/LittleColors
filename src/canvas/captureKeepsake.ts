@@ -77,7 +77,7 @@ function drawLessonRevealIntoBox(
   ctx.font = '800 42px Nunito, ui-rounded, system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = darkMode ? '#f0ebf8' : '#302940';
+  ctx.fillStyle = darkMode ? '#f3f5f7' : '#18243a';
   ctx.fillText(lesson.revealCaption, x + w / 2, y + h - captionH / 2 - 4);
   ctx.restore();
 }
@@ -99,31 +99,10 @@ export function renderKeepsakeItem(options: KeepsakeCaptureOptions): GalleryItem
   const ctx = out.getContext('2d');
   if (!ctx) return null;
 
-  // 1. Soft studio background matching theme
-  ctx.fillStyle = dark ? '#1b1726' : '#f4eefb';
+  ctx.fillStyle = dark ? '#121b2b' : '#f6f5ef';
   ctx.fillRect(0, 0, outW, outH);
 
-  // Subtle decorative ambient glows
-  const glows: readonly [number, number, number, string][] = dark
-    ? [
-        [160, 140, 340, 'rgba(125, 102, 186, 0.2)'],
-        [920, 180, 320, 'rgba(72, 128, 178, 0.16)'],
-        [880, 820, 340, 'rgba(168, 92, 128, 0.14)'],
-      ]
-    : [
-        [160, 140, 340, 'rgba(255, 191, 70, 0.2)'],
-        [920, 180, 320, 'rgba(88, 188, 242, 0.18)'],
-        [880, 820, 340, 'rgba(250, 116, 129, 0.16)'],
-      ];
-  for (const [gx, gy, gr, color] of glows) {
-    const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-    grad.addColorStop(0, color);
-    grad.addColorStop(1, 'transparent');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, outW, outH);
-  }
-
-  // 2. Framed outer keepsake card
+  // Framed outer keepsake card
   const framePad = 36;
   const cardX = framePad;
   const cardY = framePad;
@@ -132,14 +111,14 @@ export function renderKeepsakeItem(options: KeepsakeCaptureOptions): GalleryItem
 
   ctx.save();
   drawRoundedRectPath(ctx, cardX, cardY, cardW, cardH, 40);
-  ctx.fillStyle = dark ? '#252035' : '#fffdf8';
+  ctx.fillStyle = dark ? '#1d2a3d' : '#fffefa';
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = dark ? '#3f3758' : '#dfd4ec';
+  ctx.strokeStyle = dark ? '#3b4a60' : '#d9e0e8';
   ctx.stroke();
   ctx.restore();
 
-  // 3. Inner artwork paper stage
+  // Inner artwork stage
   const artPad = 24;
   const footerH = 112;
   const artX = cardX + artPad;
@@ -149,7 +128,7 @@ export function renderKeepsakeItem(options: KeepsakeCaptureOptions): GalleryItem
 
   ctx.save();
   drawRoundedRectPath(ctx, artX, artY, artW, artH, 28);
-  ctx.fillStyle = dark ? '#2b253c' : '#fffdf8';
+  ctx.fillStyle = dark ? '#263348' : '#fffefa';
   ctx.fill();
   ctx.clip();
 
@@ -173,10 +152,10 @@ export function renderKeepsakeItem(options: KeepsakeCaptureOptions): GalleryItem
   ctx.moveTo(cardX + 32, footerY);
   ctx.lineTo(cardX + cardW - 32, footerY);
   ctx.lineWidth = 2;
-  ctx.strokeStyle = dark ? '#352e4a' : '#f1eaf8';
+  ctx.strokeStyle = dark ? '#2e3b50' : '#e8edf1';
   ctx.stroke();
 
-  // 4. Footer: Title + Mode on left, Brand + Timestamp on right
+  // Footer: title and mode on the left, brand and timestamp on the right
   const textCenterY = footerY + (cardY + cardH - footerY) / 2;
 
   // Little colorful emblem dots on bottom-left
@@ -198,21 +177,21 @@ export function renderKeepsakeItem(options: KeepsakeCaptureOptions): GalleryItem
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.font = '800 32px Nunito, ui-rounded, system-ui, sans-serif';
-  ctx.fillStyle = dark ? '#f0ebf8' : '#302940';
+  ctx.fillStyle = dark ? '#f3f5f7' : '#18243a';
   ctx.fillText(options.title, cardX + 86, textCenterY - 2);
 
   ctx.font = '700 20px Nunito, ui-rounded, system-ui, sans-serif';
-  ctx.fillStyle = dark ? '#b79cf7' : '#655099';
+  ctx.fillStyle = dark ? '#a9b8ff' : '#2d4fce';
   ctx.fillText(options.modeLabel, cardX + 86, textCenterY + 26);
 
   // Right side: Little Colors + Timestamp
   ctx.textAlign = 'right';
   ctx.font = '800 21px Nunito, ui-rounded, system-ui, sans-serif';
-  ctx.fillStyle = dark ? 'rgba(240, 235, 248, 0.85)' : 'rgba(48, 41, 64, 0.82)';
+  ctx.fillStyle = dark ? 'rgba(243, 245, 247, 0.85)' : 'rgba(24, 36, 58, 0.82)';
   ctx.fillText('Little Colors', cardX + cardW - 38, textCenterY - 3);
 
   ctx.font = '700 18px Nunito, ui-rounded, system-ui, sans-serif';
-  ctx.fillStyle = dark ? 'rgba(240, 235, 248, 0.62)' : 'rgba(48, 41, 64, 0.62)';
+  ctx.fillStyle = dark ? 'rgba(243, 245, 247, 0.62)' : 'rgba(24, 36, 58, 0.62)';
   ctx.fillText(timestampLabel, cardX + cardW - 38, textCenterY + 25);
 
   const dataUrl = out.toDataURL('image/png');

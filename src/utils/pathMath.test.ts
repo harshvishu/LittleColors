@@ -10,6 +10,7 @@ import {
   FILL_TILT,
   getPosTanAt,
   getSubPathPoints,
+  INK_HEX,
   isPointInSampledPath,
   orientClosedLoop,
   parseVectorPath,
@@ -17,7 +18,41 @@ import {
   shouldAutoContinueColor,
   skewSampledPath,
   zigzagPoint,
+  TargetCoverage,
 } from './pathMath';
+
+test('target coverage accepts far-end entry and reversal without crediting stationary, distant or repeated input', () => {
+  const coverage = new TargetCoverage([{ from: { x: 0, y: 0 }, to: { x: 200, y: 0 } }], 20);
+  assert.equal(coverage.mark({ x: 180, y: 0 }, { x: 180, y: 0 }), false);
+  assert.equal(coverage.mark({ x: 180, y: 80 }, { x: 160, y: 80 }), false);
+  assert.equal(coverage.progress, 0);
+  assert.equal(coverage.mark({ x: 190, y: 10 }, { x: 160, y: 10 }), true);
+  assert.ok(coverage.progress > 0 && coverage.progress < 0.5);
+  assert.equal(coverage.cells[0].covered, false);
+  assert.equal(coverage.cells.at(-1)?.covered, true);
+  const progress = coverage.progress;
+  for (let i = 0; i < 20; i++) coverage.mark({ x: 160, y: 10 }, { x: 190, y: 10 });
+  assert.equal(coverage.progress, progress);
+  assert.equal(coverage.complete, false);
+  coverage.mark({ x: 160, y: 0 }, { x: 0, y: 0 });
+  assert.equal(coverage.complete, true);
+});
+
+test('target coverage keeps disconnected pockets separate and completes at 90 percent unique length', () => {
+  const coverage = new TargetCoverage([
+    { from: { x: 0, y: 0 }, to: { x: 100, y: 0 } },
+    { from: { x: 0, y: 100 }, to: { x: 100, y: 100 } },
+  ], 2);
+  coverage.mark({ x: 0, y: 100 }, { x: 100, y: 100 });
+  assert.equal(coverage.progress, 0.5);
+  assert.equal(coverage.cells.some(cell => cell.covered && cell.from.y === 0), false);
+  coverage.mark({ x: 0, y: 0 }, { x: 74, y: 0 });
+  assert.equal(coverage.progress, 0.88);
+  assert.equal(coverage.complete, false);
+  coverage.mark({ x: 74, y: 0 }, { x: 78, y: 0 });
+  assert.equal(coverage.progress, 0.9);
+  assert.equal(coverage.complete, true);
+});
 
 test('androidHexToCss converts #AARRGGBB to rgba and normalizes #RRGGBB case', () => {
   assert.equal(androidHexToCss('#ee8093'), '#ee8093');
@@ -28,7 +63,7 @@ test('androidHexToCss converts #AARRGGBB to rgba and normalizes #RRGGBB case', (
 
 test('colorLuminance distinguishes light and dark swatches', () => {
   assert.ok(colorLuminance('#ffffff') > 0.99);
-  assert.ok(colorLuminance('#302940') < 0.1);
+  assert.ok(colorLuminance(INK_HEX) < 0.1);
   assert.ok(colorLuminance('#ffda63') > 0.38);
   assert.ok(colorLuminance('#655099') < 0.38);
 });

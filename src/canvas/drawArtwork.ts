@@ -57,7 +57,7 @@ export function drawPictureIllustration(
   darkMode = false,
 ): void {
   picture.regions.forEach((region, i) => {
-    ctx.fillStyle = colors[i] ?? picture.previewColors[i] ?? (darkMode ? '#38314d' : '#ffffff');
+    ctx.fillStyle = colors[i] ?? picture.previewColors[i] ?? (darkMode ? '#263348' : '#ffffff');
     ctx.fill(getPath2D(region.raw));
   });
   drawPictureMarks(ctx, picture);
@@ -192,7 +192,7 @@ export function drawEraser(
 
   // Outer contrast halo so the outline pops against dark fills AND white paper
   ctx.lineWidth = 2.6;
-  ctx.strokeStyle = darkMode ? 'rgba(24, 20, 36, 0.85)' : 'rgba(255, 255, 255, 0.9)';
+  ctx.strokeStyle = darkMode ? 'rgba(18, 27, 43, 0.85)' : 'rgba(255, 255, 255, 0.9)';
   ctx.setLineDash([]);
   ctx.stroke();
 
@@ -200,7 +200,7 @@ export function drawEraser(
   ctx.beginPath();
   ctx.arc(0, 0, radius, 0, Math.PI * 2);
   ctx.lineWidth = 1.6;
-  ctx.strokeStyle = active ? '#f06286' : darkMode ? DARK_INK_HEX : INK_HEX;
+  ctx.strokeStyle = active ? darkMode ? '#8da2ff' : '#3457e8' : darkMode ? DARK_INK_HEX : INK_HEX;
   ctx.setLineDash(active ? [] : [3.2, 2.4]);
   ctx.stroke();
   ctx.setLineDash([]);

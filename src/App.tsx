@@ -771,8 +771,8 @@ export function App() {
                 {prefs.learningBook === LearningBookId.ABC ? 'ABC' : '123'}
               </span>
             ) : (
-              <div className="flex flex-col items-center">
-                <span className="text-[23px] sm:text-[25px] font-extrabold text-[var(--lc-ink)] leading-tight truncate max-w-full">
+              <div className="w-full min-w-0 flex flex-col items-center">
+                <span className="text-[20px] sm:text-[23px] font-extrabold text-[var(--lc-ink)] leading-tight text-center line-clamp-2 max-w-full">
                   {currentPicture.name}
                 </span>
                 <span
@@ -798,7 +798,7 @@ export function App() {
         {/* Paper Drawing / Reveal Card */}
         <div className="relative flex-1 min-h-0 w-full lc-card-stage">
           <div
-            className="w-full h-full rounded-[26px] bg-[var(--lc-canvas-paper)] border-2 border-[var(--lc-border)] shadow-sm overflow-hidden lc-card-flip"
+            className="w-full h-full rounded-[24px] bg-[var(--lc-canvas-paper)] border border-[var(--lc-border)] shadow-sm overflow-hidden lc-card-flip"
             style={cardTransform ? { transform: cardTransform } : undefined}
           >
             {prefs.learningSelected && revealVisible ? (
@@ -862,7 +862,7 @@ export function App() {
                         color: dark ? '#ffffff' : INK_HEX,
                       }}
                       className={`lc-btn lc-btn-swatch flex-1 max-w-[66px] h-[52px] sm:h-[58px] rounded-[17px] border-2 ${
-                        prefs.darkMode ? 'border-[#161222]' : 'border-[#302940]'
+                        prefs.darkMode ? 'border-[#121b2b]' : 'border-[#18243a]'
                       } flex items-center justify-center text-[24px] font-extrabold cursor-pointer ${
                         active ? 'ring-3 ring-[var(--lc-purple)] ring-offset-2 ring-offset-[var(--lc-cream)]' : ''
                       }`}

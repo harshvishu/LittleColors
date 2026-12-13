@@ -29,16 +29,100 @@ struct DrawingEngineTests {
     }
 
     private func traceFollow(_ engine: DrawingEngine) {
-        guard let first = engine.outlines.first else { Issue.record("Missing outline"); return }
-        engine.beginTouch(at: first.sample(0).point)
-        var iterations = 0
-        while !engine.status.choosing && !engine.status.done && iterations < 2000 {
-            let target = min(engine.totalOutlineLength, engine.outlineDistance + 8)
-            engine.moveTouch(to: engine.outlines[0].sample(target).point)
-            engine.advance(milliseconds: 50)
-            iterations += 1
+        for path in engine.outlines {
+            engine.beginTouch(at: path.sample(path.totalLength).point)
+            for step in stride(from: path.totalLength - 4, through: 0, by: -4) {
+                engine.moveTouch(to: path.sample(step).point)
+            }
+            engine.endTouch()
         }
         #expect(engine.status.choosing || engine.status.done)
+    }
+
+    @Test func targetCoverageAcceptsReverseEntryWithoutRepeatedOrStationaryCredit() {
+        let coverage = TargetCoverage(segments: [(PaintPoint(x: 0, y: 0), PaintPoint(x: 200, y: 0))], radius: 20)
+        #expect(!coverage.mark(from: PaintPoint(x: 180, y: 0), to: PaintPoint(x: 180, y: 0)))
+        #expect(!coverage.mark(from: PaintPoint(x: 180, y: 80), to: PaintPoint(x: 160, y: 80)))
+        #expect(coverage.progress == 0)
+        #expect(coverage.mark(from: PaintPoint(x: 190, y: 10), to: PaintPoint(x: 160, y: 10)))
+        #expect(coverage.cells.first?.covered == false)
+        #expect(coverage.cells.last?.covered == true)
+        let progress = coverage.progress
+        for _ in 0..<20 {
+            coverage.mark(from: PaintPoint(x: 160, y: 10), to: PaintPoint(x: 190, y: 10))
+        }
+        #expect(coverage.progress == progress)
+        #expect(!coverage.complete)
+        coverage.mark(from: PaintPoint(x: 160, y: 0), to: PaintPoint(x: 0, y: 0))
+        #expect(coverage.complete)
+    }
+
+    @Test func targetCoverageKeepsPocketsSeparateAndCompletesAtNinetyPercent() {
+        let coverage = TargetCoverage(segments: [
+            (PaintPoint(x: 0, y: 0), PaintPoint(x: 100, y: 0)),
+            (PaintPoint(x: 0, y: 100), PaintPoint(x: 100, y: 100))
+        ], radius: 2)
+        coverage.mark(from: PaintPoint(x: 0, y: 100), to: PaintPoint(x: 100, y: 100))
+        #expect(abs(coverage.progress - 0.5) < 0.00001)
+        #expect(!coverage.cells.contains { $0.covered && $0.from.y == 0 })
+        coverage.mark(from: PaintPoint(x: 0, y: 0), to: PaintPoint(x: 74, y: 0))
+        #expect(abs(coverage.progress - 0.88) < 0.00001)
+        #expect(!coverage.complete)
+        coverage.mark(from: PaintPoint(x: 74, y: 0), to: PaintPoint(x: 78, y: 0))
+        #expect(abs(coverage.progress - 0.9) < 0.00001)
+        #expect(coverage.complete)
+    }
+
+    @Test func targetOutlineAcceptsFarEntryAndOnlyMarksTouchedOutlineThenResets() throws {
+        let engine = DrawingEngine()
+        engine.open(picture: picture(colors: [gold, blue]), mode: .follow)
+        let before = try engine.snapshot(width: 320, height: 300, dark: false)
+        engine.beginTouch(at: PaintPoint(x: 85, y: 120))
+        engine.moveTouch(to: PaintPoint(x: 85, y: 95))
+        #expect(engine.outlineDistance > 0)
+        #expect(!engine.outlineCoverage[0].cells[0].covered)
+        #expect(engine.outlineCoverage[0].cells.contains { $0.covered && $0.from.y >= 95 })
+        #expect(!engine.outlineCoverage[1].cells.contains { $0.covered })
+        #expect(try engine.snapshot(width: 320, height: 300, dark: false).rgba != before.rgba)
+        engine.cancelTouch()
+        let progress = engine.outlineDistance
+        engine.advance(milliseconds: 1000)
+        #expect(engine.outlineDistance == progress)
+        engine.clear()
+        #expect(engine.outlineDistance == 0)
+        #expect(!engine.outlineCoverage.flatMap(\.cells).contains { $0.covered })
+        #expect(try engine.snapshot(width: 320, height: 300, dark: false).rgba == before.rgba)
+    }
+
+    @Test func targetPaintingShowsLocalInkWithoutColoringOtherRegionsOrOutside() throws {
+        let engine = DrawingEngine()
+        engine.open(picture: picture(colors: [gold, blue]), mode: .follow)
+        traceFollow(engine)
+        engine.pick(red)
+        let before = try engine.snapshot(width: 320, height: 300, dark: false)
+        engine.beginTouch(at: PaintPoint(x: 30, y: 110))
+        engine.moveTouch(to: PaintPoint(x: 75, y: 110))
+        let after = try engine.snapshot(width: 320, height: 300, dark: false)
+        #expect(engine.fillDistance > 0)
+        #expect(engine.filledColors.isEmpty)
+        #expect(!engine.fillCoverage[1].cells.contains { $0.covered })
+        func pixel(_ image: RasterArtwork, _ point: PaintPoint) -> [UInt8] {
+            let transform = DrawingTransform(size: CGSize(width: 320, height: 300))
+            let x = Int(transform.left + point.x * transform.scale)
+            let y = Int(transform.top + point.y * transform.scale)
+            let offset = (y * 320 + x) * 4
+            return Array(image.rgba[offset..<(offset + 4)])
+        }
+        #expect(pixel(after, PaintPoint(x: 50, y: 110)) == [0xf0, 0x20, 0x30, 0xff])
+        for point in [PaintPoint(x: 50, y: 45), PaintPoint(x: 125, y: 110), PaintPoint(x: 10, y: 110)] {
+            #expect(pixel(after, point) == pixel(before, point))
+        }
+        engine.endTouch()
+        let progress = engine.fillDistance
+        engine.beginTouch(at: PaintPoint(x: 30, y: 110))
+        engine.moveTouch(to: PaintPoint(x: 75, y: 110))
+        engine.cancelTouch()
+        #expect(engine.fillDistance == progress)
     }
 
     @Test func stationaryDistantAndSubthresholdFollowDoNotAdvance() {
@@ -75,7 +159,7 @@ struct DrawingEngineTests {
         }
     }
 
-    @Test func fillLiftDrainsButCancelAndSnapshotNeverConsumeQueuedTravel() throws {
+    @Test func targetFillAppearsImmediatelyAndSurvivesLiftCancelAndSnapshot() throws {
         for cancel in [false, true] {
             let engine = DrawingEngine()
             engine.open(picture: picture(), mode: .follow)
@@ -84,14 +168,13 @@ struct DrawingEngineTests {
             let plan = engine.plans[0]
             engine.beginTouch(at: plan.sample(0))
             engine.moveTouch(to: plan.sample(24))
-            let target = engine.followTarget
-            #expect(target > 0)
+            let distance = engine.fillDistance
+            #expect(distance > 0)
             _ = try engine.snapshot(width: 320, height: 300, dark: true)
-            #expect(engine.fillDistance == 0)
-            #expect(engine.followTarget == target)
+            #expect(engine.fillDistance == distance)
             if cancel { engine.cancelTouch() } else { engine.endTouch() }
             for _ in 0..<20 { engine.advance(milliseconds: 16) }
-            #expect(abs(engine.fillDistance - (cancel ? 0 : target)) < 0.00001)
+            #expect(engine.fillDistance == distance)
         }
     }
 
@@ -134,32 +217,17 @@ struct DrawingEngineTests {
         #expect(!engine.isTouchActive)
     }
 
-    @Test func followContinuationRequiresFreshGestureAndCannotJumpPocket() {
+    @Test func targetFollowContinuationRetainsActualColorButRequiresFreshGesture() {
         let engine = DrawingEngine()
         engine.open(picture: picture(colors: [gold, gold]), mode: .follow)
-        // Trace the two separate outlines using their own source samples.
-        for outline in engine.outlines {
-            engine.beginTouch(at: outline.sample(0).point)
-            var distance = 0.0
-            while distance < outline.totalLength {
-                distance = min(outline.totalLength, distance + 6)
-                engine.moveTouch(to: outline.sample(distance).point)
-                engine.advance(milliseconds: 50)
-            }
-            engine.endTouch()
-            for _ in 0..<10 { engine.advance(milliseconds: 50) }
-        }
-        #expect(engine.status.choosing)
+        traceFollow(engine)
         engine.pick(red)
         let plan = engine.plans[0]
         engine.beginTouch(at: plan.sample(0))
-        var iterations = 0
-        while engine.filledColors.isEmpty && iterations < 3000 {
-            let end = plan.pocketEnd(max(engine.fillDistance, engine.followTarget))
-            engine.moveTouch(to: plan.sample(min(end, max(engine.fillDistance, engine.followTarget) + 6)))
-            #expect(engine.followTarget <= end + 0.00001)
-            engine.advance(milliseconds: 50)
-            iterations += 1
+        for cell in engine.fillCoverage[0].cells.reversed() {
+            engine.moveTouch(to: cell.to)
+            engine.moveTouch(to: cell.from)
+            if !engine.filledColors.isEmpty { break }
         }
         #expect(engine.filledColors == [red])
         #expect(engine.status.selected == red)

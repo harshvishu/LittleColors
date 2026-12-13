@@ -18,6 +18,8 @@ final class DrawingEngine {
     @ObservationIgnored private(set) var artwork: DrawingArtwork?
     @ObservationIgnored private(set) var outlines: [PaintGeometry] = []
     @ObservationIgnored private(set) var plans: [PaintFillPlan] = []
+    @ObservationIgnored private(set) var outlineCoverage: [TargetCoverage] = []
+    @ObservationIgnored private(set) var fillCoverage: [TargetCoverage] = []
     @ObservationIgnored private(set) var filledColors: [ArtworkColor] = []
     @ObservationIgnored private(set) var strokes: [DrawingStroke] = []
     @ObservationIgnored private(set) var outlineDistance = 0.0
@@ -67,6 +69,13 @@ final class DrawingEngine {
             }
             selected = mode == .freehand ? picture.swatches.first?.color ?? ArtworkColor(argb: 0xfffa7481) : nil
             measureOutlines()
+            outlineCoverage = outlines.map { path in
+                TargetCoverage(segments: path.contours.flatMap { contour in
+                    Array(zip(contour.points, contour.points.dropFirst()))
+                }, radius: 20)
+            }
+            fillCoverage = plans.map { TargetCoverage(segments: $0.segments.map { ($0.from, $0.to) },
+                                                      radius: max(11, $0.brushWidth * 0.75)) }
             publish()
         } catch { publish(error: error.localizedDescription) }
     }
@@ -220,6 +229,10 @@ final class DrawingEngine {
     func guidePoint(phase: Double = 0) -> PaintPoint? {
         guard !status.done, !status.choosing, !outlines.isEmpty else { return nil }
         if status.freehand { return outlines.first?.sample(0).point }
+        if mode == .follow, lesson == nil {
+            return outlineFinished ? fillCoverage[filledColors.count].guide :
+                outlineCoverage[strokeIndex(outlineDistance)].guide
+        }
         if !outlineFinished {
             let index = strokeIndex(outlineDistance)
             let lead = mode == .follow ? 16 + 9 * phase : totalOutlineLength * 0.09 * phase
@@ -246,6 +259,8 @@ final class DrawingEngine {
         artwork = nil
         outlines = []
         plans = []
+        outlineCoverage = []
+        fillCoverage = []
         filledColors = []
         strokes = []
         outlineDistance = 0
@@ -314,6 +329,23 @@ final class DrawingEngine {
     private func follow(_ point: PaintPoint) {
         let travel = point.distance(to: lastPoint)
         guard travel >= 0.2 else { return }
+        if lesson == nil {
+            let from = lastPoint
+            lastPoint = point
+            let tracing = !outlineFinished
+            let index = tracing ? strokeIndex(outlineDistance) : filledColors.count
+            let coverage = tracing ? outlineCoverage[index] : fillCoverage[index]
+            guard coverage.mark(from: from, to: point) else { return }
+            toolPosition = point
+            movingPencil()
+            if tracing {
+                advanceOutline(strokeDistances[index] +
+                    (coverage.complete ? 1 : coverage.progress) * outlines[index].totalLength)
+            } else {
+                advanceFill((coverage.complete ? 1 : coverage.progress) * plans[index].totalLength)
+            }
+            return
+        }
         if !outlineFinished, !outlines.isEmpty {
             let index = strokeIndex(max(outlineDistance, followTarget))
             let start = strokeDistances[index]
@@ -381,7 +413,10 @@ final class DrawingEngine {
         else if done { hint = "Picture complete!" }
         else if freehand { hint = erasing ? "Erase with your finger" : "Draw with your finger" }
         else if choosing { hint = "Pick a color" }
-        else if mode == .follow { hint = outlineFinished ? "Follow the pencil" : "Follow the outline" }
+        else if mode == .follow {
+            hint = lesson != nil ? "Follow the outline" :
+                outlineFinished ? "Color the highlighted area" : "Draw on the dotted outline"
+        }
         else { hint = outlineFinished ? "Touch and hold to paint" : "Touch and hold to draw" }
         let value = BoardStatus(choosing: choosing, done: done, traceComplete: traceComplete,
             freehand: freehand, erasing: erasing, selected: selected,

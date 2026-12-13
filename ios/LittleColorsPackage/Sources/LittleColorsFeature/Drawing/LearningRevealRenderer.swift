@@ -23,7 +23,7 @@ enum LearningRevealRenderer {
             }
             context.translateBy(x: 0, y: CGFloat(height))
             context.scaleBy(x: 1, y: -1)
-            context.setFillColor(ArtworkColor(argb: dark ? 0xff2b253c : 0xfffffdf8).uiColor.cgColor)
+            context.setFillColor(ArtworkColor(argb: dark ? 0xff263348 : 0xfffffefa).uiColor.cgColor)
             context.fill(CGRect(x: 0, y: 0, width: width, height: height))
             for row in 0..<rows {
                 let count = min(columns, lesson.count - row * columns)
@@ -51,7 +51,7 @@ enum LearningRevealRenderer {
     private static func drawCaption(_ text: String, dark: Bool, context: CGContext, rect: CGRect) {
         let system = UIFont.systemFont(ofSize: 28, weight: .heavy)
         let descriptor = system.fontDescriptor.withDesign(.rounded) ?? system.fontDescriptor
-        let color = ArtworkColor(argb: dark ? 0xfff0ebf8 : 0xff302940).uiColor
+        let color = ArtworkColor(argb: dark ? 0xfff3f5f7 : 0xff18243a).uiColor
         func line(fontSize: CGFloat) -> CTLine {
             CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [
                 .font: UIFont(descriptor: descriptor, size: fontSize),

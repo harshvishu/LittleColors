@@ -179,7 +179,7 @@ export const HoldButton: React.FC<HoldButtonProps> = ({
           aria-live="polite"
           className="fixed inset-0 z-40 pointer-events-none bg-black/35 flex items-center justify-center p-4"
         >
-          <div className="lc-pop-in bg-[var(--lc-paper)] border-2 border-[var(--lc-border)] rounded-[28px] max-w-[360px] w-full px-6 py-5 shadow-2xl flex flex-col items-center text-center gap-3">
+          <div className="lc-pop-in lc-panel max-w-[360px] w-full px-6 py-5 shadow-2xl flex flex-col items-center text-center gap-3">
             {/* Circular countdown gauge */}
             <div className="relative w-[76px] h-[76px] flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 76 76" aria-hidden="true">

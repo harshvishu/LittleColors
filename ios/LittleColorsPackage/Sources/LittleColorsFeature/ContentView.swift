@@ -12,7 +12,7 @@ public struct ContentView: View {
             if let session { StudioRoot(session: session) }
             else {
                 VStack(spacing: 20) {
-                    StudioEmblem()
+                    StudioEmblem(theme: StudioTheme(dark: false))
                     Text("Little Colors").font(.largeTitle.bold())
                     if let loadError {
                         Text(loadError).multilineTextAlignment(.center)
@@ -57,7 +57,7 @@ private struct StudioRoot: View {
                 VStack(spacing: 16) {
                     ZStack {
                         Circle().stroke(session.theme.soft, lineWidth: 7)
-                        Circle().trim(from: 0, to: hold.fraction).stroke(session.theme.purple, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        Circle().trim(from: 0, to: hold.fraction).stroke(session.theme.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                         Image(systemName: "hand.point.up.fill").font(.title)
                     }.frame(width: 72, height: 72)

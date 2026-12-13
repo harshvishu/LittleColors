@@ -104,7 +104,7 @@ enum DrawingRenderer {
     }
 
     static func paper(dark: Bool) -> UIColor {
-        color(dark ? 0xff272235 : 0xfffffcf5)
+        color(dark ? 0xff263348 : 0xfffffefa)
     }
 
     static func draw(engine: DrawingEngine, context c: CGContext, size: CGSize, dark: Bool, decorations: Bool = true) {
@@ -115,11 +115,11 @@ enum DrawingRenderer {
         c.setLineCap(.round)
         c.setLineJoin(.round)
         guard let artwork = engine.artwork else { c.restoreGState(); return }
-        let boardInk = color(dark ? 0xffe8e1f7 : 0xff302940)
+        let boardInk = color(dark ? 0xfff3f5f7 : 0xff18243a)
         if engine.lesson != nil {
-            let lessonInk = color(dark ? 0xffb79cf7 : 0xff7353ad)
+            let lessonInk = color(dark ? 0xffa9b8ff : 0xff2d4fce)
             for outline in engine.outlines {
-                stroke(outline.cgPath, c, color: color(dark ? 0xff8f83b0 : 0xffada0bd), width: 4, dotted: true)
+                stroke(outline.cgPath, c, color: color(dark ? 0xff8291a6 : 0xff7d899a), width: 4, dotted: true)
             }
             outlineProgress(engine, c, color: lessonInk, width: 12)
             if decorations, !engine.status.done {
@@ -138,14 +138,22 @@ enum DrawingRenderer {
                 if index < engine.filledColors.count { fill = engine.filledColors[index].uiColor }
                 else if !engine.status.freehand, engine.outlineDistance >= engine.totalOutlineLength,
                         index == engine.filledColors.count {
-                    fill = color(dark ? 0xff4d415a : 0xffffefcf)
-                } else { fill = color(dark ? 0xff38314d : 0xffffffff) }
+                    fill = color(dark ? 0xff35455d : 0xfffff1d6)
+                } else { fill = color(dark ? 0xff263348 : 0xffffffff) }
                 c.setFillColor(fill.cgColor)
                 c.addPath(path)
                 c.drawPath(using: .eoFill)
                 if !engine.status.freehand, index == engine.filledColors.count, engine.fillDistance > 0,
                    let selected = engine.status.selected {
-                    paint(c, path: path, plan: engine.plans[index], distance: engine.fillDistance, color: selected.uiColor)
+                    if engine.mode == .follow {
+                        c.saveGState()
+                        c.addPath(path)
+                        c.clip(using: .evenOdd)
+                        covered(engine.fillCoverage[index], c, color: selected.uiColor, width: engine.fillCoverage[index].radius * 2)
+                        c.restoreGState()
+                    } else {
+                        paint(c, path: path, plan: engine.plans[index], distance: engine.fillDistance, color: selected.uiColor)
+                    }
                 }
             }
             if engine.status.freehand || engine.outlineDistance >= engine.totalOutlineLength {
@@ -161,7 +169,7 @@ enum DrawingRenderer {
                 c.restoreGState()
             }
             for path in artwork.paths {
-                stroke(path, c, color: color(dark ? 0xff8f83b0 : 0xffada0bd), width: 2.6,
+                stroke(path, c, color: color(dark ? 0xff8291a6 : 0xff7d899a), width: 2.6,
                        dotted: !engine.status.freehand)
             }
             if engine.status.freehand { freehand(engine, c) }
@@ -176,7 +184,8 @@ enum DrawingRenderer {
                 }
             } else if engine.outlineDistance < engine.totalOutlineLength || engine.status.selected != nil {
                 let tracing = engine.outlineDistance < engine.totalOutlineLength
-                let point = tracing ? engine.outlineTip() : engine.plans[engine.filledColors.count].sample(engine.fillDistance)
+                let point = engine.mode == .follow ? engine.toolPosition ?? engine.guidePoint() :
+                    tracing ? engine.outlineTip() : engine.plans[engine.filledColors.count].sample(engine.fillDistance)
                 crayon(c, at: point, color: (engine.status.selected ?? fallback).uiColor, variant: engine.filledColors.count % 3)
             }
             finger(engine, c, dark: dark)
@@ -189,7 +198,7 @@ enum DrawingRenderer {
         DrawingTransform(size: size).apply(to: c)
         c.setLineCap(.round)
         c.setLineJoin(.round)
-        illustration(artwork, c, colors: picture.regions.map(\.color), ink: color(dark ? 0xffe8e1f7 : 0xff302940))
+        illustration(artwork, c, colors: picture.regions.map(\.color), ink: color(dark ? 0xfff3f5f7 : 0xff18243a))
         c.restoreGState()
     }
 
@@ -213,11 +222,26 @@ enum DrawingRenderer {
 
     private static func outlineProgress(_ engine: DrawingEngine, _ c: CGContext, color: UIColor, width: CGFloat) {
         var remaining = engine.outlineDistance
-        for path in engine.outlines {
-            guard remaining > 0 else { break }
-            stroke(remaining >= path.totalLength ? path.cgPath : path.prefixPath(remaining), c, color: color, width: width)
+        for (index, path) in engine.outlines.enumerated() {
+            if engine.mode == .follow, engine.lesson == nil, remaining < path.totalLength {
+                covered(engine.outlineCoverage[index], c, color: color, width: width)
+            } else if remaining > 0 {
+                stroke(remaining >= path.totalLength ? path.cgPath : path.prefixPath(remaining), c, color: color, width: width)
+            }
             remaining -= path.totalLength
         }
+    }
+
+    private static func covered(_ coverage: TargetCoverage, _ c: CGContext, color: UIColor, width: CGFloat) {
+        c.setStrokeColor(color.cgColor)
+        c.setLineWidth(width)
+        c.setLineDash(phase: 0, lengths: [])
+        c.beginPath()
+        for cell in coverage.cells where cell.covered {
+            c.move(to: cell.from.cgPoint)
+            c.addLine(to: cell.to.cgPoint)
+        }
+        c.strokePath()
     }
 
     private static func paint(_ c: CGContext, path: CGPath, plan: PaintFillPlan, distance: Double, color: UIColor) {
@@ -314,8 +338,8 @@ enum DrawingRenderer {
         circle(c, at: PaintPoint(x: 0, y: 0), radius: eraserDiameter / 2,
                color: color(active ? 0x3dff9bb3 : 0x24302940))
         let ring = CGPath(ellipseIn: CGRect(x: -9.5, y: -9.5, width: 19, height: 19), transform: nil)
-        stroke(ring, c, color: dark ? color(0xff181424) : .white, width: 2.6)
-        stroke(ring, c, color: active ? color(0xfff06286) : color(dark ? 0xffe8e1f7 : 0xff302940),
+        stroke(ring, c, color: dark ? color(0xff121b2b) : .white, width: 2.6)
+        stroke(ring, c, color: active ? color(dark ? 0xff8da2ff : 0xff3457e8) : color(dark ? 0xfff3f5f7 : 0xff18243a),
                width: 1.6, dotted: !active)
         c.rotate(by: -.pi * 40 / 180)
         c.translateBy(x: 5.2, y: 0)

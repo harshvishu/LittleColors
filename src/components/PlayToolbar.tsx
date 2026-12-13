@@ -26,7 +26,7 @@ export const PlayToolbar: React.FC<PlayToolbarProps> = ({
 }) => {
   return (
     <header
-      className={`relative w-full h-[56px] flex items-center justify-between shrink-0 ${
+      className={`relative w-full min-h-[56px] flex items-center justify-between shrink-0 ${
         overlay ? 'pointer-events-none' : ''
       }`}
     >

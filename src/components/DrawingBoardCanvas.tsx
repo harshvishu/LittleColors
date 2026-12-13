@@ -25,6 +25,7 @@ import {
   SampledPath,
   samplePaintPlan,
   shouldAutoContinueColor,
+  TargetCoverage,
 } from '../utils/pathMath';
 import { DrawMode } from '../utils/preferences';
 
@@ -135,6 +136,8 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       orientedLoop: -1,
 
       paintPlans: [] as PaintFillPlan[],
+      outlineCoverage: [] as TargetCoverage[],
+      fillCoverage: [] as TargetCoverage[],
 
       outlineDistance: 0,
       outline: 0,
@@ -209,7 +212,7 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       if (freehand) {
         hint = s.erasing ? 'Erase with your finger' : 'Draw with your finger';
       } else if (s.mode === DrawMode.FOLLOW && !done && !choosing) {
-        hint = s.outline < 1 ? 'Follow the outline' : 'Follow the pencil';
+        hint = s.lesson ? 'Follow the outline' : s.outline < 1 ? 'Draw on the dotted outline' : 'Color the highlighted area';
       } else if (done) {
         hint = 'Picture complete!';
       } else if (s.outline < 1) {
@@ -282,6 +285,7 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       s.lastTime = -1;
       s.lastFollowFrame = -1;
       s.followTarget = 0;
+      if (s.mode === DrawMode.FOLLOW) s.freehandToolPos = null;
     };
 
     const playMovingPencil = () => {
@@ -319,6 +323,12 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
     const getGuidePoint = (t: number): Point | null => {
       const s = stateRef.current;
       const tracing = isFreehand() || s.outline < 1;
+      if (isGuidesFollowing() && !s.lesson) {
+        const coverage = tracing ? s.outlineCoverage[strokeIndex(s.outlineDistance)] : s.fillCoverage[s.colors.length];
+        const point = coverage?.guide;
+        const { scale, left, top } = getBoardMetrics();
+        return point ? { x: left + point.x * scale, y: top + point.y * scale } : null;
+      }
       if (isGuidesFollowing()) {
         const lead = 16 + 9 * t;
         if (tracing) {
@@ -454,6 +464,24 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       const { scale, left, top } = getBoardMetrics();
       const travel = Math.hypot(x - s.lastX, y - s.lastY) / scale;
       if (travel < 0.2) return;
+      if (!s.lesson) {
+        const from = { x: (s.lastX - left) / scale, y: (s.lastY - top) / scale };
+        const to = { x: (x - left) / scale, y: (y - top) / scale };
+        s.lastX = x;
+        s.lastY = y;
+        const tracing = s.outline < 1;
+        const index = tracing ? strokeIndex(s.outlineDistance) : s.colors.length;
+        const coverage = tracing ? s.outlineCoverage[index] : s.fillCoverage[index];
+        if (!coverage?.mark(from, to)) return;
+        s.freehandToolPos = to;
+        playMovingPencil();
+        if (tracing) {
+          advanceOutline(s.strokeDistances[index] + (coverage.complete ? 1 : coverage.progress) * s.lengths[index]);
+        } else {
+          advanceFillDistance((coverage.complete ? 1 : coverage.progress) * s.paintPlans[index].totalLength);
+        }
+        return;
+      }
       if (s.lesson && s.outline < 1) {
         tryOrientLoop(s.lastX, s.lastY, x, y);
       }
@@ -529,6 +557,14 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
         const remaining = distance - s.strokeDistances[i];
         if (s.outline >= 1 || distance >= s.strokeDistances[i + 1]) {
           ctx.stroke(getPath2D(outlinePath.raw));
+        } else if (!s.lesson && s.mode === DrawMode.FOLLOW) {
+          ctx.beginPath();
+          for (const cell of s.outlineCoverage[i].cells) {
+            if (!cell.covered) continue;
+            ctx.moveTo(cell.from.x, cell.from.y);
+            ctx.lineTo(cell.to.x, cell.to.y);
+          }
+          ctx.stroke();
         } else if (
           remaining > 0 ||
           (remaining === 0 && (s.lesson !== null || s.mode === DrawMode.FOLLOW))
@@ -570,6 +606,19 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.setLineDash([]);
+
+      if (s.mode === DrawMode.FOLLOW) {
+        ctx.lineWidth = s.fillCoverage[index].radius * 2;
+        ctx.beginPath();
+        for (const cell of s.fillCoverage[index].cells) {
+          if (!cell.covered) continue;
+          ctx.moveTo(cell.from.x, cell.from.y);
+          ctx.lineTo(cell.to.x, cell.to.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
 
       let pathOpen = false;
       for (const seg of plan.segments) {
@@ -644,9 +693,9 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       const dark = s.darkMode;
       const inkColor = dark ? DARK_INK_HEX : INK_HEX;
       const lessonInkColor = dark ? DARK_LESSON_INK_HEX : LESSON_INK_HEX;
-      const dottedColor = dark ? '#8f83b0' : '#ada0bd';
-      const uncoloredFill = dark ? '#38314d' : '#ffffff';
-      const activeRegionFill = dark ? '#4d415a' : '#ffefcf';
+      const dottedColor = dark ? '#8291a6' : '#7d899a';
+      const uncoloredFill = dark ? '#263348' : '#ffffff';
+      const activeRegionFill = dark ? '#35455d' : '#fff1d6';
 
       // 1. Learning trace board
       if (s.lesson) {
@@ -881,10 +930,12 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
             tip.x = startPt.x;
             tip.y = startPt.y;
           }
+          const coverage = s.outline < 1 ? s.outlineCoverage[strokeIndex(s.outlineDistance)] : s.fillCoverage[s.colors.length];
+          const tool = s.mode === DrawMode.FOLLOW ? s.freehandToolPos ?? coverage?.guide ?? tip : tip;
           drawCrayon(
             ctx,
-            tip.x,
-            tip.y,
+            tool.x,
+            tool.y,
             s.selected ?? pic.swatches[0]?.color ?? inkColor,
             s.pageIndex + s.colors.length,
           );
@@ -946,6 +997,9 @@ export const DrawingBoardCanvas = forwardRef<DrawingBoardHandle, DrawingBoardCan
       }
 
       measureOutlines();
+      s.outlineCoverage = s.outlines.map(path => new TargetCoverage(path.contours.flatMap(contour =>
+        contour.points.slice(1).map((to, i) => ({ from: contour.points[i], to }))), 20));
+      s.fillCoverage = s.paintPlans.map(plan => new TargetCoverage(plan.segments, Math.max(11, plan.brushWidth * 0.75)));
       emitStatus();
       scheduleRender();
 

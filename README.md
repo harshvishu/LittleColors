@@ -14,7 +14,7 @@ Both native apps target the December 12, 2026 web redesign with local storage.
 
 - **100 Coloring Pages**: Organized into 10 paginated shelves (`Levels 1–10` through `Levels 91–100`) with picture-specific color palettes and vector illustrations rendered on Canvas.
   - **Assisted**: Touch and hold to trace outlines, choose colors on the full-screen color picker, and hold to fill regions one by one.
-  - **Follow Along**: Drag near the animated crayon and finger guide to trace and paint.
+  - **Follow Along**: Draw anywhere on the current dotted outline or scribble inside the highlighted color region, in either direction. Paint stays within that target; small missed gaps finish automatically. Letter and number lessons retain guided tracing.
   - **Freehand**: Draw and erase freely with 6 picture-specific swatches and an ink-only eraser.
 - **Learning (`ABC` & `123`)**: Guided uppercase `A–Z` and `1–10` tracing with spoken intros, 3D card-flip illustration reveals, and interactive tap-to-count objects.
 - **Parent Controls & Local Preferences**: Two-second Home holds protect play; Android retains its five-second close/unpin hold, while iOS uses five-second End play and manual Guided Access. Settings and last selections persist in Android `SharedPreferences`, iOS UserDefaults, or web `localStorage`, with no accounts, ads, or tracking.

@@ -20,15 +20,15 @@ struct HoldControl: View {
     var body: some View {
         let theme = StudioTheme(dark: dark)
         ZStack {
-            RoundedRectangle(cornerRadius: 15).fill(theme.soft)
-                .shadow(color: theme.ink.opacity(0.16), radius: 0, y: 3)
+            RoundedRectangle(cornerRadius: StudioMetrics.controlCorner).fill(theme.soft)
+                .shadow(color: theme.ink.opacity(0.14), radius: 2, y: 2)
             Image(systemName: symbol).font(.system(size: 21, weight: .bold))
                 .foregroundStyle(theme.ink).accessibilityHidden(true)
             HoldTouchSurface(duration: duration, enabled: enabled && phase == .active,
                              title: title, identifier: identifier,
                              feedback: { feedback($0.map { HoldFeedback(title: title, fraction: $0) }) },
                              action: action)
-        }.frame(width: 46, height: 46).accessibilityIdentifier(identifier)
+        }.frame(width: StudioMetrics.controlTarget, height: StudioMetrics.controlTarget).accessibilityIdentifier(identifier)
     }
 }
 

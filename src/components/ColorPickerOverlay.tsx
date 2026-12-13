@@ -67,8 +67,8 @@ export const ColorPickerOverlay: React.FC<ColorPickerOverlayProps> = ({
                   suggested
                     ? 'border-[var(--lc-ink)] ring-4 ring-[var(--lc-gold)]/75 ring-offset-2 ring-offset-[var(--lc-paper)]'
                     : darkMode
-                      ? 'border-[#161222]/85'
-                      : 'border-[#302940]/85'
+                      ? 'border-[#121b2b]/85'
+                      : 'border-[#18243a]/85'
                 }`}
               >
                 {/* Glossy paint highlight sheen */}
@@ -106,7 +106,7 @@ export const ColorPickerOverlay: React.FC<ColorPickerOverlayProps> = ({
                       aria-hidden="true"
                       className="w-[34px] h-[34px] rounded-full opacity-20"
                       style={{
-                        backgroundColor: dark ? '#ffffff' : '#302940',
+                        backgroundColor: dark ? '#ffffff' : '#18243a',
                       }}
                     />
                   )}

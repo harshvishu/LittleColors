@@ -6,33 +6,50 @@ struct ParentMenu: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let wide = geometry.size.width >= 780
+            let catalogWidth = (wide
+                ? min(1060, geometry.size.width - 32) - 336 - StudioMetrics.sectionSpacing
+                : geometry.size.width - 32) - 40
+            let columns = catalogWidth >= 560 ? 5 : catalogWidth >= 440 ? 4 : 3
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: StudioMetrics.sectionSpacing) {
                     header
-                    if geometry.size.width >= 780 {
-                        HStack(alignment: .top, spacing: 18) {
-                            catalog.frame(maxWidth: .infinity)
-                            controls.frame(width: 336)
+                    if wide {
+                        HStack(alignment: .top, spacing: StudioMetrics.sectionSpacing) {
+                            catalog(columns: columns).frame(maxWidth: .infinity)
+                            controls(includeStart: true).frame(width: 336)
                         }
                     } else {
-                        catalog
-                        controls
+                        catalog(columns: columns)
+                        controls(includeStart: false)
                     }
                 }.frame(maxWidth: 1060).padding(16).frame(maxWidth: .infinity)
             }
-        }.accessibilityIdentifier("parent-menu")
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("parent-menu")
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !wide {
+                    Button("Start playing", systemImage: "play.fill", action: session.start)
+                        .buttonStyle(StudioButtonStyle(dark: theme.dark, primary: true))
+                        .accessibilityIdentifier("start-play")
+                        .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
+                        .background(theme.paper)
+                        .overlay(alignment: .top) { Rectangle().fill(theme.border).frame(height: 1) }
+                }
+            }
+        }
     }
 
     private var header: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { heading; Spacer(minLength: 0); sections }
-            VStack(spacing: 14) { heading; sections }
+            HStack(spacing: StudioMetrics.sectionSpacing) { heading; Spacer(minLength: 0); sections }
+            VStack(spacing: StudioMetrics.relatedSpacing) { heading; sections }
         }.studioCard(theme)
     }
 
     private var heading: some View {
         HStack(spacing: 10) {
-            StudioEmblem().background(theme.soft, in: RoundedRectangle(cornerRadius: 16))
+            StudioEmblem(theme: theme).background(theme.soft, in: RoundedRectangle(cornerRadius: 16))
             VStack(alignment: .leading, spacing: 3) {
                 Text("Little Colors").font(.system(size: 28, weight: .heavy, design: .rounded))
                 Text("100 pages · ABC & 123 studio")
@@ -55,11 +72,11 @@ struct ParentMenu: View {
                 .accessibilityLabel(theme.dark ? "Switch to light mode" : "Switch to dark mode")
                 .accessibilityIdentifier("menu-theme")
                 .fixedSize(horizontal: true, vertical: false)
-        }.frame(minWidth: 290, maxWidth: 360)
+        }.frame(maxWidth: 360)
     }
 
-    private var catalog: some View {
-        VStack(spacing: 14) {
+    private func catalog(columns: Int) -> some View {
+        VStack(spacing: StudioMetrics.relatedSpacing) {
             HStack {
                 if session.preferences.learningSelected {
                     Text("Choose a lesson").font(.headline)
@@ -71,13 +88,13 @@ struct ParentMenu: View {
                     }
                 } else {
                     Button { turnShelf(-1) } label: { Image(systemName: "chevron.left") }
-                        .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 44)
+                        .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 48)
                         .accessibilityLabel("Previous shelf").accessibilityIdentifier("previous-shelf")
                     Spacer()
                     Text("Pictures \(shelf * 10 + 1)-\(shelf * 10 + 10)").font(.headline)
                     Spacer()
                     Button { turnShelf(1) } label: { Image(systemName: "chevron.right") }
-                        .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 44)
+                        .buttonStyle(StudioButtonStyle(dark: theme.dark)).frame(width: 48)
                         .accessibilityLabel("Next shelf").accessibilityIdentifier("next-shelf")
                 }
             }
@@ -96,43 +113,44 @@ struct ParentMenu: View {
                     }
                 }.frame(maxHeight: .infinity, alignment: .center)
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 12) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 12) {
                     ForEach(shelf * 10..<shelf * 10 + 10, id: \.self) { index in
                         let picture = session.catalog.pictures[index]
                         Button { session.preferences.page = index } label: {
                             VStack(spacing: 4) {
                                 VectorPictureView(picture: picture, dark: theme.dark)
                                     .frame(height: 72).allowsHitTesting(false)
-                                Text(picture.name).font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .lineLimit(2).minimumScaleFactor(0.7).frame(height: 30)
+                                Text(picture.name).font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .multilineTextAlignment(.center).lineLimit(2)
+                                    .frame(maxWidth: .infinity, minHeight: 32)
                             }.padding(5).frame(maxWidth: .infinity)
                                 .background(index == session.preferences.page ? theme.soft : theme.well,
                                             in: RoundedRectangle(cornerRadius: 16))
                                 .overlay(RoundedRectangle(cornerRadius: 16)
-                                    .stroke(index == session.preferences.page ? theme.purple : theme.border, lineWidth: 2))
+                                    .stroke(index == session.preferences.page ? theme.accent : theme.border, lineWidth: 2))
                         }.buttonStyle(.plain).accessibilityLabel(picture.name)
                             .accessibilityAddTraits(index == session.preferences.page ? .isSelected : [])
                             .accessibilityIdentifier("picture-\(index)")
                     }
-                }.frame(maxHeight: .infinity, alignment: .center)
+                }
                 HStack(spacing: 6) {
                     ForEach(0..<10, id: \.self) { index in
-                        Circle().fill(index == shelf ? theme.purple : theme.border).frame(width: 7, height: 7)
+                        Circle().fill(index == shelf ? theme.accent : theme.border).frame(width: 7, height: 7)
                     }
                 }.accessibilityHidden(true)
             }
-        }.frame(height: 380).studioCard(theme)
+        }.frame(minHeight: 380).studioCard(theme)
     }
 
-    private var controls: some View {
-        VStack(spacing: 14) {
+    private func controls(includeStart: Bool) -> some View {
+        VStack(spacing: StudioMetrics.relatedSpacing) {
             HStack(spacing: 12) {
                 VectorPictureView(picture: session.preferences.learningSelected ? session.lesson.illustration : session.picture,
                                   dark: theme.dark)
                     .frame(width: 88, height: 88).background(theme.canvas, in: RoundedRectangle(cornerRadius: 16))
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(session.preferences.learningSelected ? "LETTER & NUMBER STUDIO" : "PICTURE \(session.preferences.page + 1) OF 100")
-                        .font(.system(size: 10, weight: .heavy)).foregroundStyle(theme.purple)
+                    Text(session.preferences.learningSelected ? "Letter and number studio" : "Picture \(session.preferences.page + 1) of 100")
+                        .font(.system(size: 12, weight: .bold)).foregroundStyle(theme.accent)
                     Text(session.currentTitle).font(.system(size: 21, weight: .heavy, design: .rounded))
                         .lineLimit(2).minimumScaleFactor(0.8)
                     Text(session.preferences.learningSelected ? "\(session.lesson.strokes.count) trace strokes" : "\(session.picture.regions.count) color regions")
@@ -148,9 +166,10 @@ struct ParentMenu: View {
                         else { session.preferences.mode = mode }
                     } label: {
                         Text(mode.label).font(.system(size: 12, weight: .bold, design: .rounded))
-                            .lineLimit(1).minimumScaleFactor(0.75)
+                            .multilineTextAlignment(.center).lineLimit(2)
                     }.buttonStyle(StudioButtonStyle(dark: theme.dark, primary: selected(mode)))
                         .disabled(unavailable).opacity(unavailable ? 0.35 : 1)
+                        .accessibilityAddTraits(selected(mode) ? .isSelected : [])
                         .accessibilityIdentifier("mode-\(mode.rawValue)")
                 }
             }
@@ -174,18 +193,20 @@ struct ParentMenu: View {
                 }.buttonStyle(StudioButtonStyle(dark: theme.dark, selected: session.preferences.autoSaveGallery))
                     .accessibilityIdentifier("toggle-autosave")
             }
-            Button("Start playing", systemImage: "play.fill", action: session.start)
-                .buttonStyle(StudioButtonStyle(dark: theme.dark, primary: true))
-                .accessibilityIdentifier("start-play")
+            if includeStart {
+                Button("Start playing", systemImage: "play.fill", action: session.start)
+                    .buttonStyle(StudioButtonStyle(dark: theme.dark, primary: true))
+                    .accessibilityIdentifier("start-play")
+            }
             HStack {
                 Button { session.helpVisible = true } label: {
-                    Text("Guided Access").frame(minHeight: 44).contentShape(Rectangle())
+                    Text("Guided Access").frame(minHeight: 48).contentShape(Rectangle())
                 }.accessibilityIdentifier("guided-access-help")
                 Spacer()
                 Button { session.privacyVisible = true } label: {
-                    Text("Privacy & credits").frame(minHeight: 44).contentShape(Rectangle())
+                    Text("Privacy & credits").frame(minHeight: 48).contentShape(Rectangle())
                 }
-            }.font(.system(size: 12, weight: .semibold)).tint(theme.purple)
+            }.font(.system(size: 12, weight: .semibold)).tint(theme.accent)
             Text("Sound respects Silent Mode. Saved drawings stay on this device.")
                 .font(.system(size: 11)).foregroundStyle(theme.muted).frame(maxWidth: .infinity, alignment: .leading)
         }.studioCard(theme)

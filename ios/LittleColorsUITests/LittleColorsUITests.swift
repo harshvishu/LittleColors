@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class LittleColorsUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -6,6 +7,7 @@ final class LittleColorsUITests: XCTestCase {
     }
 
     @MainActor private func openMenu() -> XCUIApplication {
+        XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launch()
         if app.otherElements["play-screen"].exists {
@@ -14,6 +16,27 @@ final class LittleColorsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["section-coloring"].waitForExistence(timeout: 10))
         app.buttons["section-coloring"].tap()
         return app
+    }
+
+    @MainActor private func openFirstShelf(in app: XCUIApplication) {
+        for _ in 0..<10 {
+            if app.buttons["picture-0"].exists { break }
+            app.buttons["previous-shelf"].tap()
+        }
+        XCTAssertTrue(app.buttons["picture-0"].exists)
+    }
+
+    @MainActor
+    func testCompactPictureShelfScrollsToLastPicture() {
+        let app = openMenu()
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        openFirstShelf(in: app)
+        XCTAssertGreaterThanOrEqual(app.buttons["picture-0"].frame.width, 84)
+        let last = app.buttons["picture-9"]
+        app.swipeUp()
+        XCTAssertTrue(last.isHittable)
+        last.tap()
+        XCTAssertTrue(app.staticTexts["Picture 10 of 100"].exists)
     }
 
     @MainActor
@@ -29,10 +52,12 @@ final class LittleColorsUITests: XCTestCase {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.4))
         start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)))
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.buttons["finish-hold"].isHittable)
+        let finish = app.buttons["finish-hold"]
+        let finishVisible = expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: finish)
+        wait(for: [finishVisible], timeout: 5)
         XCTAssertTrue(app.buttons["camera"].isHittable)
         XCUIDevice.shared.orientation = .portrait
-        app.buttons["finish-hold"].press(forDuration: 1.7)
+        finish.press(forDuration: 1.7)
         XCTAssertTrue(app.buttons["again"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["share-completed"].exists)
         app.buttons["home-hold"].press(forDuration: 2.2)
@@ -85,12 +110,51 @@ final class LittleColorsUITests: XCTestCase {
     }
 
     @MainActor
-    func testAssistedPickerKeepsParentControlsAndCompletesPainting() {
+    func testFollowColoringCompletesWithBroadScribblesInsteadOfGuideChasing() {
         let app = openMenu()
+        openFirstShelf(in: app)
         app.buttons["picture-0"].tap()
         app.swipeUp()
-        app.buttons["mode-assisted"].tap()
+        app.buttons["mode-follow"].tap()
         app.buttons["start-play"].tap()
+        let board = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Drawing board'")).firstMatch
+        XCTAssertTrue(board.waitForExistence(timeout: 5))
+        func scribble(y: CGFloat, reverse: Bool) {
+            let size = board.frame.size
+            let scale = min(size.width / 300, size.height / 288)
+            let left = (size.width - 320 * scale) / 2
+            let top = (size.height - 300 * scale) / 2
+            let origin = board.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(CGVector(dx: left + (reverse ? 240 : 80) * scale, dy: top + y * scale))
+            let end = origin.withOffset(CGVector(dx: left + (reverse ? 80 : 240) * scale, dy: top + y * scale))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        for y in stride(from: 40, through: 280, by: 30) {
+            if app.buttons["swatch-rose"].exists { break }
+            scribble(y: CGFloat(y), reverse: y % 60 == 40)
+        }
+        XCTAssertTrue(app.buttons["swatch-rose"].waitForExistence(timeout: 5))
+        app.buttons["swatch-rose"].tap()
+        for y in stride(from: 260, through: 20, by: -15) {
+            if app.buttons["next"].exists { break }
+            scribble(y: CGFloat(y), reverse: y % 30 == 5)
+        }
+        XCTAssertTrue(app.buttons["next"].waitForExistence(timeout: 5))
+        app.buttons["home-hold"].press(forDuration: 2.2)
+        XCTAssertTrue(app.buttons["section-coloring"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testAssistedPickerKeepsParentControlsAndCompletesPainting() {
+        let app = openMenu()
+        openFirstShelf(in: app)
+        app.buttons["picture-0"].tap()
+        app.swipeUp()
+        let assisted = app.buttons["mode-assisted"]
+        assisted.tap()
+        XCTAssertTrue(assisted.isSelected)
+        app.buttons["start-play"].tap()
+        XCTAssertFalse(app.buttons["finish-hold"].exists)
         XCTAssertTrue(app.buttons["camera"].waitForExistence(timeout: 5))
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 8)
         XCTAssertTrue(app.buttons["swatch-rose"].waitForExistence(timeout: 5))
