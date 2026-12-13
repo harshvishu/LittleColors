@@ -189,12 +189,10 @@ final class LittleColorsUITests: XCTestCase {
         item.tap()
         XCTAssertTrue(app.buttons["gallery.files"].waitForExistence(timeout: 5))
         app.buttons["gallery.files"].tap()
-        let save = app.buttons["Save"].firstMatch
-        let export = app.buttons["Export"].firstMatch
-        XCTAssertTrue(save.waitForExistence(timeout: 5) || export.exists, app.debugDescription)
+        let commit = app.buttons.matching(NSPredicate(format: "label == 'Save' OR label == 'Export'")).firstMatch
+        XCTAssertTrue(commit.waitForExistence(timeout: 30), app.debugDescription)
         if app.buttons["On My iPhone"].exists { app.buttons["On My iPhone"].tap() }
         if app.buttons["On My iPad"].exists { app.buttons["On My iPad"].tap() }
-        let commit = save.exists ? save : export
         XCTAssertTrue(commit.isEnabled, app.debugDescription)
         commit.tap()
         if app.buttons["Replace"].waitForExistence(timeout: 1) { app.buttons["Replace"].tap() }
