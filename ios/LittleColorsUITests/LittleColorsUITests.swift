@@ -99,8 +99,14 @@ final class LittleColorsUITests: XCTestCase {
         XCTAssertEqual(app.buttons["count-object-0"].value as? String, "Count 2")
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertEqual(app.buttons["count-object-0"].value as? String, "Count 2")
-        XCTAssertTrue(app.buttons["replay-narration"].isHittable)
+        let replay = app.buttons["replay-narration"]
+        let landscapeReplayVisible = expectation(for: NSPredicate(format: "hittable == true"),
+                                                evaluatedWith: replay)
+        wait(for: [landscapeReplayVisible], timeout: 5)
         XCUIDevice.shared.orientation = .portrait
+        let portraitReplayVisible = expectation(for: NSPredicate(format: "hittable == true"),
+                                               evaluatedWith: replay)
+        wait(for: [portraitReplayVisible], timeout: 5)
         app.buttons["count-object-1"].tap()
         XCTAssertEqual(app.buttons["count-object-1"].value as? String, "Count 3")
         app.buttons["count-object-0"].tap()
