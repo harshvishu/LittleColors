@@ -102,6 +102,7 @@ jobs:
           zipalign -P 16 -f 4 "$unsigned" "$signing_dir/aligned.apk"
           apksigner sign --ks "$signing_dir/app.p12" --ks-type PKCS12 \
             --ks-key-alias littlecolors-app --ks-pass env:APP_KEYSTORE_PASSWORD \
+            --v4-signing-enabled false \
             --out "release-files/$apk" "$signing_dir/aligned.apk"
           unset APP_KEYSTORE_PASSWORD
           zipalign -P 16 -c 4 "release-files/$apk"
