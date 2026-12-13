@@ -10,7 +10,7 @@
 
 ## Architecture
 
-Little Colors has a native Android application and a React/TypeScript web application side by side. Android retains package/application ID `family.littlecolors`, Kotlin, JDK 17, minSdk 28 and compile/target SDK 36, with Views and Canvas. Web lives in `src/` and `public/`; use `npm run lint`, `npm test` and `npm run build` for web regression checks.
+Little Colors has native Android, native iOS, and React/TypeScript web applications side by side. Android retains package/application ID `family.littlecolors`, Kotlin, JDK 17, minSdk 28 and compile/target SDK 36, with Views and Canvas. iOS lives in `ios/`, uses SwiftUI/UIKit/Core Graphics on iOS/iPadOS 17+, and links a local Swift package through `LittleColors.xcworkspace`. Web lives in `src/` and `public/`; use `npm run lint`, `npm test` and `npm run build` for web regression checks.
 
 | Area | Where to work |
 | --- | --- |
@@ -22,15 +22,23 @@ Little Colors has a native Android application and a React/TypeScript web applic
 
 Kotlin source lives in `app/src/main/java/family/littlecolors/`. Coloring JSON is loaded as a classpath resource and learning JSON and narration are loaded through Android assets. Vector data uses a 320 × 300 board coordinate space and absolute `M`, `L`, `Q`, `C`, and `Z` commands.
 
+iOS feature code lives in `ios/LittleColorsPackage/Sources/LittleColorsFeature/`.
+`App/PlaySession.swift` coordinates the separate coloring/tracing engines,
+learning, lifecycle, save scheduling and parent export gate. `Drawing/`,
+`Gallery/` and `Audio/` own their corresponding native services. Refresh copied
+`Bundled/` resources with `npx tsx scripts/sync-ios-assets.ts`; verify with
+`--check`. Keep the copied folder hierarchy and catalog order intact.
+
 ## Decisions to preserve
 
 - **Coloring** has 100 ordered pages with picture-specific palettes. Assisted advances while held; Follow Along advances near the guide. Both trace first, then use occlusion-aware connected-pocket paint plans. Matching adjacent recommended colors retain the actual selected color and skip the picker. Freehand offers ink-only erasing and hold-to-finish.
 - **Learning** covers uppercase A–Z and numbers 1–10. Reveal taps replay speech/bounce or count objects; explicit Trace again restarts. Each book remembers its last lesson independently.
-- **Parent controls** use Android screen pinning with an option to play unpinned. A two-second Home hold returns to the Parent menu. A five-second × hold closes the app and releases pinning. Keep these actions and the sound and music settings accessible on phone and tablet layouts.
+- **Parent controls** use Android screen pinning with an option to play unpinned. A two-second Home hold returns to the Parent menu. Android's five-second × closes/unpins; iOS's five-second End play returns to the menu without quitting. iOS Guided Access is manual and must be ended in system UI before explicitly continuing external export. Holds are not authentication. Keep these actions and sound/music settings accessible on phone and tablet layouts.
 - **Privacy and persistence** are local. No accounts, ads, analytics, tracking or Internet permission. `SharedPreferences("play")` retains all legacy keys plus theme and Gallery auto-save. Editable progress lives in memory; flattened keepsakes persist in private files/SQLite excluded from backup. External export requires parent-confirmed unpin when pinned. Saved selections are indexes: preserve order and the legacy `free` fallback.
 - **Assets and distribution** use original artwork and attributed Twemoji adaptations (CC BY 4.0), with bundled Piper/LJSpeech narration. Update the relevant `CREDITS.txt` and `NOTICE` when provenance changes. App source and original assets use PolyForm Noncommercial 1.0.0. Keep the application ID and distribution signing continuity for F-Droid and Google Play updates. See [Play Store release and signing instructions](docs/play-store/README.md).
 
 ## Verification
 
 - Use JDK 17 and Android SDK 36. Run `./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` for app changes, plus `:app:connectedDebugAndroidTest` on a selected emulator/device.
+- For iOS, use XcodeBuildMCP CLI simulator build/test with workspace `ios/LittleColors.xcworkspace`, scheme `LittleColors`, and an explicitly selected simulator. Run the tests on phone and tablet, check `sync-ios-assets.ts --check`, and compile unsigned device Release. See `ios/README.md`. Physical Guided Access, Silent Mode and audible routing require hardware checks; simulator success is not minimum-OS runtime coverage.
 - Try the affected flow on a device or emulator. For drawing changes check the affected modes, lift and cancel behavior, and completion. For UI changes cover phone and tablet layouts and rotation where applicable. For session changes cover pinned and unpinned play, hold controls, and audio across pause and resume.

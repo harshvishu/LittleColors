@@ -3,6 +3,7 @@ package family.littlecolors
 import android.content.Intent
 import android.app.ActivityManager
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.PointF
 import android.os.SystemClock
@@ -64,6 +65,39 @@ class NativeParityTest {
                 view.dispatchTouchEvent(it)
                 it.recycle()
             }
+        }
+    }
+
+    @Test fun completionCelebrationDrawsAbovePlayWithoutTakingTouch() {
+        lateinit var confetti: Confetti
+        instrumentation.runOnMainSync {
+            confetti = Confetti(activity)
+            activity.setContentView(FrameLayout(activity).apply {
+                addView(confetti, FrameLayout.LayoutParams(600, 600))
+            })
+        }
+        instrumentation.waitForIdleSync()
+        instrumentation.runOnMainSync { confetti.burst(true) }
+        SystemClock.sleep(300)
+        instrumentation.runOnMainSync {
+            val bitmap = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+            confetti.draw(Canvas(bitmap))
+            var visible = false
+            for (x in 0 until 600 step 3) {
+                for (y in 0 until 600 step 3) {
+                    if (bitmap.getPixel(x, y) != 0) visible = true
+                }
+            }
+            assertTrue("Completion should render visible confetti", visible)
+            val event = MotionEvent.obtain(
+                0, 0, MotionEvent.ACTION_DOWN, 300f, 300f, 0
+            )
+            try {
+                assertFalse(confetti.dispatchTouchEvent(event))
+            } finally {
+                event.recycle()
+            }
+            bitmap.recycle()
         }
     }
 

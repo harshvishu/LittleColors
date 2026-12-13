@@ -9,4 +9,7 @@ Dataset: The LJ Speech Dataset by Keith Ito and Linda Johnson, public domain.
 https://keithito.com/LJ-Speech-Dataset/
 
 Counting clips (speech/count_1.wav - speech/count_10.wav)
-Offline recordings synthesized with macOS speech synthesis (say / afconvert, 22050 Hz 16-bit mono PCM).
+The original empty macOS-generated clips were replaced with Piper 1.4.2 and
+the en_US-ljspeech-medium voice, pinned at:
+https://huggingface.co/rhasspy/piper-voices/tree/e5349433ed883a32f893a434dc43a6c66b95ef7c/en/en_US/ljspeech/medium
+The same public-domain LJ Speech Dataset attribution above applies.

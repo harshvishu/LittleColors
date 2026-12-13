@@ -1,9 +1,14 @@
 # Little Colors
 
+[![Android build](https://github.com/harshvishu/LittleColors/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/harshvishu/LittleColors/actions/workflows/android.yml)
+[![iOS build](https://github.com/harshvishu/LittleColors/actions/workflows/ios.yml/badge.svg?branch=main)](https://github.com/harshvishu/LittleColors/actions/workflows/ios.yml)
+[![Web build](https://github.com/harshvishu/LittleColors/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/harshvishu/LittleColors/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/harshvishu/LittleColors?label=release)](https://github.com/harshvishu/LittleColors/releases/latest)
+
 Little Colors is an offline coloring and early learning app for young children.
-The native Android app (Kotlin Views/Canvas) and the React/TypeScript web app live
-side by side. Android targets the December 12, 2026 web redesign while retaining
-native screen pinning and on-device storage.
+The native Android app (Kotlin Views/Canvas), native iPhone/iPad app
+(SwiftUI/UIKit/Core Graphics), and React/TypeScript web app live side by side.
+Both native apps target the December 12, 2026 web redesign with local storage.
 
 ## Features
 
@@ -12,7 +17,7 @@ native screen pinning and on-device storage.
   - **Follow Along**: Drag near the animated crayon and finger guide to trace and paint.
   - **Freehand**: Draw and erase freely with 6 picture-specific swatches and an ink-only eraser.
 - **Learning (`ABC` & `123`)**: Guided uppercase `A–Z` and `1–10` tracing with spoken intros, 3D card-flip illustration reveals, and interactive tap-to-count objects.
-- **Parent Controls & Local Preferences**: Two-second Home holds protect play; Android also retains its five-second close/unpin hold. Sound, music, section, mode, and last selected page/lessons persist in Android `SharedPreferences` or web `localStorage`, with no accounts, ads, or tracking.
+- **Parent Controls & Local Preferences**: Two-second Home holds protect play; Android retains its five-second close/unpin hold, while iOS uses five-second End play and manual Guided Access. Settings and last selections persist in Android `SharedPreferences`, iOS UserDefaults, or web `localStorage`, with no accounts, ads, or tracking.
 - **Studio and keepsakes**: Light/dark themes, explicit Freehand Finish, inside-path
   coloring with same-color continuation, five music tracks with independent Sound/Music settings,
   and a private persistent Gallery with snapshots, auto-save, PNG export and sharing.
@@ -41,6 +46,16 @@ the generator and run
 `npx tsx scripts/update-android-paint-reference.ts` and review the generated changes.
 See [the December 12 changelog](docs/changelog-2026-12-12.md) and
 [release/signing instructions](docs/play-store/README.md).
+
+## Native iOS
+
+The iPhone/iPad app targets iOS/iPadOS 17+. Open
+[`ios/LittleColors.xcworkspace`](ios/LittleColors.xcworkspace) and select the
+`LittleColors` scheme. See the [native iOS guide](ios/README.md) for resource
+synchronization, simulator/unit/UI checks and unsigned device builds.
+Guided Access is managed manually by a parent; five-second End play returns to
+the menu without quitting. Audio respects Silent Mode and mixes other apps.
+Signing and App Store distribution require separate setup.
 
 ## Scripts
 
