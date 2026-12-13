@@ -37,7 +37,7 @@ Upload the [listing icon](icon.png) and the [feature graphic](feature-graphic.pn
 
 ## Next internal test
 
-In the existing Little Colors Play Console app, go to **Testing → Internal testing → Create new release** and upload `app/build/outputs/bundle/release/LittleColors-1.14-play.aab`. Check version 1.14 / code 15 and confirm that the code exceeds every previous upload before saving the draft.
+In the existing Little Colors Play Console app, go to **Testing → Internal testing → Create new release** and upload `app/build/outputs/bundle/release/LittleColors-1.15-play.aab`. Check version 1.15 / code 16 and confirm that the code exceeds every previous upload before saving the draft. Publishing the GitHub APK does not upload a Play bundle.
 
 **English (United States) release notes**
 
@@ -53,7 +53,7 @@ release_dir=app/build/outputs/bundle/release
 signing_dir="$HOME/.android/littlecolors-play"
 jarsigner -keystore "$signing_dir/upload.p12" \
   -storepass:file "$signing_dir/upload-password" \
-  -signedjar "$release_dir/LittleColors-1.14-play.aab" \
+  -signedjar "$release_dir/LittleColors-1.15-play.aab" \
   "$release_dir/app-release.aab" littlecolors-upload
-jarsigner -verify "$release_dir/LittleColors-1.14-play.aab"
+jarsigner -verify "$release_dir/LittleColors-1.15-play.aab"
 ```
