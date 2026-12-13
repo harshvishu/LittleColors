@@ -19,27 +19,29 @@ Choose from 100 pictures and use a palette made for each one. In Assisted mode, 
 
 Trace uppercase A–Z and numbers 1–10. Finish a letter to reveal a picture, or finish a number to reveal a group of objects to count. The app reads the words aloud.
 
-Parents can turn music and sounds on or off and optionally use Android screen pinning. Little Colors works offline and has no ads or accounts.
+Choose a light or twilight studio, finish Freehand artwork, and save themed snapshots to a private on-device Gallery. Parents can share a PNG or save it through Android's document picker.
 
-Upload the [listing icon](icon.png) and the [feature graphic](feature-graphic.png). Add the screenshots from [phone](phone/) and [tablet](tablet/) to their respective sections. The captures show coloring, color selection, letter tracing, and counting.
+Parents can turn music and sounds on or off independently and optionally use Android screen pinning. Export from pinned play requires parent-confirmed unpinning. Little Colors works offline and has no ads or accounts.
+
+Upload the [listing icon](icon.png) and the [feature graphic](feature-graphic.png). Refresh [phone](phone/) and [tablet](tablet/) screenshots for the redesigned studio before publishing; the older captures do not represent the restored version's full UI.
 
 ## App content
 
 | Play Console section | Answers for this build |
 | --- | --- |
 | Target audience | Ages 5 & Under |
-| Data safety | No user data collected or shared. No accounts. Preferences stay on the device. |
+| Data safety | No automatic collection, tracking, accounts or uploads. Preferences and Gallery PNGs stay on device unless a parent explicitly exports one using another app. Review Play's user-initiated-sharing guidance when completing the declaration. |
 | Ads | No ads |
 | App access | All features are available without credentials. Select **Start play** and then **Play without pinning** if Android screen pinning is unavailable or declined. |
-| Content rating | Complete the IARC questionnaire for the Educational game. The app contains pictures for coloring, tracing lessons, and counting activities. It has no purchases, user-generated sharing, or online interactions. |
+| Content rating | Complete the IARC questionnaire for the Educational game. The app contains coloring, tracing, counting and parent-controlled PNG export. It has no purchases or in-app online interactions. |
 
-## First internal test
+## Next internal test
 
-In Play Console, find Little Colors under **All apps**, or create it as a free game. Go to **Testing → Internal testing → Create new release** and upload `app/build/outputs/bundle/release/LittleColors-1.10-play.aab`. Check that Play shows version 1.10 with version code 11 before saving the draft.
+In the existing Little Colors Play Console app, go to **Testing → Internal testing → Create new release** and upload `app/build/outputs/bundle/release/LittleColors-1.14-play.aab`. Check version 1.14 / code 15 and confirm that the code exceeds every previous upload before saving the draft.
 
 **English (United States) release notes**
 
-> First internal test of Little Colors. Try 100 coloring pictures, uppercase letter tracing, counting from 1 to 10, and optional Android screen pinning. Activities work offline.
+> Redesigned light and twilight studios, smoother inside-path coloring, Freehand Finish, a private Keepsake Gallery with PNG export, replayable learning reveals and five music tracks. All activities still work offline.
 
 ## Build and sign an upload bundle
 
@@ -51,7 +53,7 @@ release_dir=app/build/outputs/bundle/release
 signing_dir="$HOME/.android/littlecolors-play"
 jarsigner -keystore "$signing_dir/upload.p12" \
   -storepass:file "$signing_dir/upload-password" \
-  -signedjar "$release_dir/LittleColors-1.10-play.aab" \
+  -signedjar "$release_dir/LittleColors-1.14-play.aab" \
   "$release_dir/app-release.aab" littlecolors-upload
-jarsigner -verify "$release_dir/LittleColors-1.10-play.aab"
+jarsigner -verify "$release_dir/LittleColors-1.14-play.aab"
 ```

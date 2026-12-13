@@ -3,9 +3,7 @@
 ## Purpose
 
 Give toddlers an offline picture catalog with touch-and-hold coloring, guided tracing, and free drawing.
-
 ## Requirements
-
 ### Requirement: Picture catalog and palettes
 
 The app SHALL provide 100 ordered coloring pictures with six named swatches per picture.
@@ -17,23 +15,85 @@ The app SHALL provide 100 ordered coloring pictures with six named swatches per 
 
 ### Requirement: Assisted and Follow Along coloring
 
-The app SHALL trace the outline before offering colors to fill one region at a time. Assisted SHALL advance while a finger is held on the canvas. Follow Along SHALL advance in response to movement near the guide.
+The app SHALL trace the outline before offering colors. Painting SHALL follow clipped, inside-path crayon segments organized into connected pockets and avoid painting through concave gaps or upper-layer occluders. Assisted SHALL advance under a held touch; Follow Along SHALL advance with movement near the guide, bounded by the current stroke or pocket.
 
 #### Scenario: Choose a region color
 
-- **WHEN** the outline or a region is complete and an unfilled region remains
-- **THEN** the app opens the picture's color picker, indicates the suggested color, and accepts any of the six swatches
+- **WHEN** an outline or region completes and the next region has a different recommended color
+- **THEN** the app opens the six-swatch picker and indicates the suggested color
+
+#### Scenario: Continue matching recommended colors
+
+- **WHEN** adjacent regions share a recommended color
+- **THEN** the app retains the actual chosen color and skips the picker, continuing a held Assisted touch but requiring a fresh Follow Along gesture
 
 #### Scenario: Finish a picture
 
-- **WHEN** the last region is filled
-- **THEN** the app displays the completed picture and offers the next picture, returning to the first picture after the last one
+- **WHEN** the last region completes
+- **THEN** the app celebrates once and offers Again, Share and Next, wrapping after the last picture
 
 ### Requirement: Freehand coloring
 
-The app SHALL show the picture outline and provide its six swatches and an eraser for freehand drawing.
+The app SHALL show the outline, six swatches, an ink-only eraser, clear action and a 1.5-second hold-to-finish control.
 
 #### Scenario: Draw and erase
 
-- **WHEN** the child draws with a selected swatch and then drags the eraser over those strokes
-- **THEN** the app applies the selected color and clears the ink under the eraser while preserving the picture outline
+- **WHEN** the child erases drawn ink
+- **THEN** the picture outline and original artwork remain intact
+
+#### Scenario: Finish Freehand
+
+- **WHEN** the Finish hold completes
+- **THEN** drawing locks and Again, Share and Next become available
+
+### Requirement: Spoken color names on swatch selection
+
+The app SHALL bundle an offline English recording for every swatch name used in the coloring catalog and play it when the child selects a swatch with sound enabled.
+
+#### Scenario: Pick a color in Assisted or Follow Along
+
+- **WHEN** the child taps a swatch in the color picker with sound enabled
+- **THEN** the app applies the color and speaks that swatch's name offline
+
+#### Scenario: Pick a color in Freehand
+
+- **WHEN** the child taps a swatch in the Freehand footer with sound enabled
+- **THEN** the app selects that swatch and speaks its name offline
+
+#### Scenario: Pick a color with sound off
+
+- **WHEN** the child taps a swatch in any coloring mode with sound disabled
+- **THEN** the app applies or selects the color without playing spoken audio
+
+### Requirement: Spoken picture completion
+
+The app SHALL bundle an English recording of every coloring picture's name. Completion in Assisted, Follow Along or Freehand SHALL play the corresponding recording once when sound is enabled. Tapping finished artwork SHALL bounce it and replay its name without resetting the picture.
+
+#### Scenario: Hear the finished picture offline
+
+- **WHEN** the child finishes the final region or completes the Freehand Finish hold with sound enabled and no Internet connection
+- **THEN** the app says the picture's name after the completion cue
+
+#### Scenario: Finish with sound off
+
+- **WHEN** the child finishes a picture with sound disabled
+- **THEN** the app shows the completed picture without playing a spoken label
+
+#### Scenario: Leave the completed picture
+
+- **WHEN** the child advances, returns to the Parent menu or leaves the app before the recording ends
+- **THEN** the app cancels pending and active speech for that picture
+
+#### Scenario: Replay a completed picture
+
+- **WHEN** the child taps completed artwork with sound enabled
+- **THEN** the artwork bounces and its bundled name recording replays without restarting drawing
+
+### Requirement: Theme-safe drawing
+
+The app SHALL support light and warm-twilight dark rendering without changing artwork colors or resetting progress.
+
+#### Scenario: Change theme during painting
+
+- **WHEN** the theme changes during an active drawing
+- **THEN** the board redraws its paper and guide ink while preserving strokes, chosen colors and progress

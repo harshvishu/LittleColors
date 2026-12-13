@@ -14,3 +14,10 @@ for voice and public-domain dataset credits.
 
 The Gradle Wrapper retains its upstream Apache-2.0 license and copyright notices.
 See the wrapper scripts and META-INF/LICENSE in gradle/wrapper/gradle-wrapper.jar.
+
+The web distribution carries corresponding artwork and audio notices in
+public/credits/. The additional Starlight, Cradle, Kalimba and Meadow lullaby
+recordings were created by the project maintainer using AI agents; see
+app/src/main/assets/music/CREDITS.txt and public/credits/music-CREDITS.txt.
+They are original project assets under LICENSE.md, based on the maintainer's
+provenance confirmation.

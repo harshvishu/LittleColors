@@ -1,0 +1,5 @@
+The additional lullaby tracks lullaby_starlight.wav, lullaby_cradle.wav,
+lullaby_kalimba.wav and lullaby_meadow.wav were created by the project
+maintainer using AI agents, as confirmed by the maintainer.
+They are distributed as original project assets under LICENSE.md.
+No third-party composition or recording attribution was supplied.
