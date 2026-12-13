@@ -59,6 +59,13 @@ The workflow rejects non-main sources and fails rather than overwriting an exist
 release. If a draft already exists, inspect and finish it instead of rerunning signing.
 The unsigned AAB remains an Actions artifact; Play uploads require the separate upload key.
 
+[Android v1.15](https://github.com/harshvishu/LittleColors/releases/tag/v1.15)
+is published from `99d272b58c025f09b3508c36acae9ea25ec6e1f3`.
+The [release run](https://github.com/harshvishu/LittleColors/actions/runs/49099565806)
+passed; downloaded checksums, signing identity, package metadata and matching
+source were verified. An API 36 emulator upgraded the signed v1.11 APK to v1.15
+without uninstalling and successfully launched the new version.
+
 ## Before publishing
 
 1. Verify phone/tablet play, rotation, offline use, screen pinning and audible

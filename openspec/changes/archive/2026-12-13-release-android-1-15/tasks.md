@@ -6,6 +6,6 @@
 ## 2. Verify and publish
 
 - [x] 2.1 Validate the workflow and strict OpenSpec change; run native tests/build/lint.
-- [ ] 2.2 Merge the release preparation through required repository checks.
-- [ ] 2.3 Run hosted signing, verify downloaded checksums/metadata and upgrade from v1.11.
-- [ ] 2.4 Archive the verified specification and publish the GitHub release.
+- [x] 2.2 Merge the release preparation through required repository checks.
+- [x] 2.3 Run hosted signing, verify downloaded checksums/metadata and upgrade from v1.11.
+- [x] 2.4 Archive the verified specification and publish the GitHub release.
